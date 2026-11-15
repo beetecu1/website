@@ -5570,6 +5570,786 @@ LEN2.modules.forEach(m=>{
   m.learn+=`<div class="fun"><b class="t">🤓 ¿Sabías que…?</b>${f.map(x=>'• '+x).join('<br>')}<br>😄 <i>${L2_FUNJ[m.id]}</i></div>`;
 });
 
+/* ═══════════════════════════════════════════════
+   CONTENIDO — 2º Cycle Test de INGLÉS (martes 17 nov 2026)
+   Unit «Animals» (según la hoja de contenidos del cole):
+   · Animals: butterfly, cat, duck, goat, kangaroo, monkey, parrot, penguin, polar bear,
+     rabbit, elephant, zebra, tiger, jaguar, crocodile, owl, ostrich, bee, giraffe, frog,
+     spider, snake, lizard
+   · Animal habitats (Vocabulary 1): a hive, a web, ice, a forest, a desert, an island,
+     underground, wetlands, a nest, mud, grasslands, snow, a rainforest, a cave
+     + Strategy: compound words
+   · Animal traits (Vocabulary 2): pouch, fur, wings, horns, paws
+   · Grammar 1: asking questions (cause and effect) Why…? ___ because ___.
+     + Strategy: focus on animal adaptations
+   Todo se genera con reglas fijas (sin azar al abrir la app).
+═══════════════════════════════════════════════ */
+const E2_R=(()=>{let a=0x1B7E2D3;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})();
+const e2R=n=>Math.floor(E2_R()*n);
+const e2Shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=e2R(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const e2Sample=(a,n)=>e2Shuf(a).slice(0,n);
+const E2L='en-GB';
+const e2F=(q,fact,joke)=>{if(fact)q.fact=fact;if(joke)q.joke=joke;return q;};
+// mc con 3 distractores sacados de un «pool» (sin repetir la respuesta)
+const e2mc=(q,ans,pool,expl,extra)=>{
+  const w=e2Sample([...new Set(pool.filter(x=>x!==ans))],3);
+  if(w.length<3)throw new Error('pocos distractores: '+q);
+  return Object.assign(mc(q,ans,w,expl||''),extra||{});
+};
+// mc con distractores escritos a mano (siempre 3)
+const e2mcw=(q,ans,wrong,expl,extra)=>{
+  if(new Set([ans,...wrong]).size!==4)throw new Error('opciones repetidas: '+q);
+  return Object.assign(mc(q,ans,wrong,expl||''),extra||{});
+};
+const e2dict=(w,many)=>tx(many?'🎧 Listen and write the words.':'🎧 Listen and write the word.',[w],'loose',{say:w,sayLang:E2L});
+const e2key=(q,ans,groups,extra)=>tx(q,ans,'keys',Object.assign({keys:groups},extra||{}));
+const e2dedupe=list=>{const s=new Set();return list.filter(q=>{const k=q.t+'|'+q.q+'|'+(Array.isArray(q.ans)?q.ans[0]:q.ans);if(s.has(k))return false;s.add(k);return true;});};
+// letras desordenadas (nunca igual que la palabra)
+const e2Scr=w=>{const L=[...w];for(let i=0;i<20;i++){const s=e2Shuf(L);if(s.join('')!==w)return s.join(' ');}return L.reverse().join(' ');};
+
+/* ═════════════ DATOS: LOS 23 ANIMALES ═════════════
+   en, es (respuestas aceptadas; la 1ª es la que se muestra), art (a/an), pl (plural), em (emoji claro, si lo hay),
+   grp (grupo), clue (pista en inglés), bad (3 formas MAL escritas), tip (truco de ortografía) */
+const E2_ANI=[
+ {en:'butterfly',es:['mariposa'],art:'a',pl:'butterflies',em:'🦋',grp:'insect',clue:'It has colourful wings. Before, it was a caterpillar.',bad:['buterfly','butterfli','buttterfly']},
+ {en:'cat',es:['gato','gata'],art:'a',pl:'cats',em:'🐱',grp:'mammal',clue:'It is a pet. It says «meow» and likes sleeping in the sun.',bad:['cet','catt','cta']},
+ {en:'duck',es:['pato','pata'],art:'a',pl:'ducks',em:'🦆',grp:'bird',clue:'It is a bird. It says «quack» and swims on lakes.',bad:['duk','dack','duch']},
+ {en:'goat',es:['cabra','cabrito','cabrita'],art:'a',pl:'goats',em:'🐐',grp:'mammal',clue:'It has two horns. It gives us milk and cheese.',bad:['gote','goht','goot']},
+ {en:'kangaroo',es:['canguro'],art:'a',pl:'kangaroos',em:'🦘',grp:'mammal',clue:'It hops and carries its baby in a pouch.',bad:['kangaru','kangeroo','cangaroo']},
+ {en:'monkey',es:['mono','mona'],art:'a',pl:'monkeys',em:'🐒',grp:'mammal',clue:'It climbs trees and loves bananas.',bad:['monky','monkie','munkey']},
+ {en:'parrot',es:['loro','papagayo','cotorra'],art:'a',pl:'parrots',em:'🦜',grp:'bird',clue:'It has bright feathers and a curved beak. It can copy words.',bad:['parot','parrott','perrot']},
+ {en:'penguin',es:['pingüino'],art:'a',pl:'penguins',em:'🐧',grp:'bird',clue:'It is a black and white bird. It cannot fly, but it swims very well.',bad:['pengiun','pengwin','penguinn']},
+ {en:'polar bear',es:['oso polar'],art:'a',pl:'polar bears',grp:'mammal',clue:'It is big and white. It lives on the ice in the Arctic.',bad:['polar baer','poler bear','pollar bear']},
+ {en:'rabbit',es:['conejo','coneja'],art:'a',pl:'rabbits',em:'🐰',grp:'mammal',clue:'It has long ears and soft fur. It loves carrots.',bad:['rabit','rabbitt','rabbyt']},
+ {en:'elephant',es:['elefante'],art:'an',pl:'elephants',em:'🐘',grp:'mammal',clue:'It is the biggest land animal. It has a long trunk and big ears.',bad:['elefant','elephent','eliphant']},
+ {en:'zebra',es:['cebra'],art:'a',pl:'zebras',em:'🦓',grp:'mammal',clue:'It looks like a horse with black and white stripes.',bad:['zebre','sebra','zebrra']},
+ {en:'tiger',es:['tigre'],art:'a',pl:'tigers',em:'🐯',grp:'mammal',clue:'It is a big wild cat with orange fur and black stripes.',bad:['tigar','tigor','taiger']},
+ {en:'jaguar',es:['jaguar'],art:'a',pl:'jaguars',grp:'mammal',same:1,clue:'It is a big cat with spots. It lives in the rainforest and swims very well.',bad:['jagwar','jaguare','jagaur']},
+ {en:'crocodile',es:['cocodrilo'],art:'a',pl:'crocodiles',em:'🐊',grp:'reptile',clue:'It is a big reptile with a long tail and big teeth. It lives in rivers and wetlands.',bad:['crocodil','crocodyle','crockodile']},
+ {en:'owl',es:['búho','lechuza'],art:'an',pl:'owls',em:'🦉',grp:'bird',clue:'It is a bird with big eyes. It sleeps in the day and hunts at night.',bad:['oul','owel','owll']},
+ {en:'ostrich',es:['avestruz'],art:'an',pl:'ostriches',grp:'bird',clue:'It is the biggest bird in the world. It cannot fly, but it runs very fast.',bad:['ostrish','ostritch','ostriche']},
+ {en:'bee',es:['abeja'],art:'a',pl:'bees',em:'🐝',grp:'insect',clue:'It makes honey and lives in a hive.',bad:['bea','beee','bhee']},
+ {en:'giraffe',es:['jirafa'],art:'a',pl:'giraffes',em:'🦒',grp:'mammal',clue:'It is the tallest animal in the world. It has a very long neck.',bad:['girafe','jiraffe','giraff']},
+ {en:'frog',es:['rana'],art:'a',pl:'frogs',em:'🐸',grp:'amphibian',clue:'It jumps, lives near water and says «croak».',bad:['frogg','frok','phrog']},
+ {en:'spider',es:['araña'],art:'a',pl:'spiders',em:'🕷️',grp:'arachnid',clue:'It has eight legs and makes a web.',bad:['spidar','spyder','spidder']},
+ {en:'snake',es:['serpiente','culebra'],art:'a',pl:'snakes',em:'🐍',grp:'reptile',clue:'It has no legs. It slides on the ground.',bad:['snaik','snayk','snaque']},
+ {en:'lizard',es:['lagarto','lagartija'],art:'a',pl:'lizards',em:'🦎',grp:'reptile',clue:'It is a small reptile with four legs and a long tail.',bad:['lizzard','lizerd','lisard']},
+];
+const e2A=n=>E2_ANI.find(a=>a.en===n);
+const E2_EN=E2_ANI.map(a=>a.en);
+const E2_ES=E2_ANI.map(a=>a.es[0]);
+const e2near=(a,key)=>{ // distractores del mismo grupo primero, luego cualquiera
+  const same=E2_ANI.filter(b=>b!==a&&b.grp===a.grp).map(b=>b[key]&&Array.isArray(b[key])?b[key][0]:b[key]);
+  const rest=E2_ANI.filter(b=>b!==a&&b.grp!==a.grp).map(b=>Array.isArray(b[key])?b[key][0]:b[key]);
+  const n1=Math.min(2,same.length);
+  return [...e2Sample(same,n1),...e2Sample(rest,3-n1)];
+};
+
+/* ═════════════ 1 · ANIMALS ═════════════ */
+const E2_LEARN_ANI=`<h3>Los 23 animales del Cycle Test 🐾</h3>
+<p>🐘 <b>Mammals</b> (mamíferos)<br>🐱 <b>cat</b> = gato · 🐐 <b>goat</b> = cabra · 🦘 <b>kangaroo</b> = canguro · 🐒 <b>monkey</b> = mono · ❄️🐻 <b>polar bear</b> = oso polar · 🐰 <b>rabbit</b> = conejo · 🐘 <b>elephant</b> = elefante · 🦓 <b>zebra</b> = cebra · 🐯 <b>tiger</b> = tigre · <b>jaguar</b> = jaguar · 🦒 <b>giraffe</b> = jirafa</p>
+<p>🦜 <b>Birds</b> (aves)<br>🦆 <b>duck</b> = pato · 🦜 <b>parrot</b> = loro · 🐧 <b>penguin</b> = pingüino · 🦉 <b>owl</b> = búho · <b>ostrich</b> = avestruz</p>
+<p>🦋 <b>Bugs</b> (bichitos)<br>🦋 <b>butterfly</b> = mariposa · 🐝 <b>bee</b> = abeja · 🕷️ <b>spider</b> = araña (¡la araña NO es un insecto: tiene 8 patas!)</p>
+<p>🐊 <b>Reptiles and amphibians</b><br>🐊 <b>crocodile</b> = cocodrilo · 🐍 <b>snake</b> = serpiente · 🦎 <b>lizard</b> = lagarto · 🐸 <b>frog</b> = rana (la rana es un anfibio)</p>
+<p>✏️ <b>Truco para escribirlos bien:</b><br>• <b>butterfly</b> = <b>butter</b> + <b>fly</b> (¡mantequilla + volar!)<br>• <b>kangaroo</b> acaba en dos <b>o</b> · <b>parrot</b>: dos <b>r</b> · <b>rabbit</b>: dos <b>b</b> · <b>giraffe</b>: dos <b>f</b><br>• <b>elephant</b>: la <b>ph</b> suena como una <b>f</b> · <b>lizard</b>: con <b>z</b><br>• <b>penguin</b>: pen-<b>gu</b>-in · <b>ostrich</b>: acaba en <b>-ch</b> · <b>tiger</b>: la <b>g</b> suena como <b>j</b><br>• <b>polar bear</b> son <b>dos palabras</b> separadas</p>
+<p>🔤 <b>Plurales:</b> casi todos añaden <b>-s</b> (cats, ducks, zebras). Pero <b>butterfly → butterflies</b> (y → ies), <b>ostrich → ostriches</b> (ch → ches) y <b>monkey → monkeys</b> (vocal + y → solo -s).</p>`;
+
+function e2BuildAni(){
+  const T=[],W=[];
+  E2_ANI.forEach(a=>{
+    const es=a.es[0];
+    // test
+    if(!a.same){
+      T.push(e2mc(`¿Qué significa «${a.en}»?`,es,e2near(a,'es'),''));
+      T.push(e2mc(`¿Cómo se dice «${es}» en inglés?`,a.en,e2near(a,'en')));
+    }
+    if(a.em) T.push(e2mc(`${a.em} What animal is this?`,a.en,E2_ANI.filter(b=>b!==a&&b.em).map(b=>b.en)));
+    T.push(e2mc(`Read the clue: «${a.clue}»\nWhat animal is it?`,a.en,E2_EN));
+    T.push(e2mcw('Which word is spelled correctly?',a.en,a.bad,'',{_u:a.en}));
+    // write
+    if(!a.same){
+      W.push(tx(`✍️ Escribe en inglés: ${es}${a.em?' '+a.em:''}`,[a.en],'loose'));
+      W.push(tx(`✍️ Escribe en español: ${a.en}`,a.es,'loose'));
+    }
+    if(a.em) W.push(tx(`${a.em} Write the name of this animal in English.`,[a.en],'loose'));
+    W.push(tx(`✍️ Read the clue and write the animal:\n${a.clue}`,[a.en],'loose'));
+    W.push(e2dict(a.en,a.en.includes(' ')));
+    if(!a.en.includes(' ')) W.push(tx(`✍️ Put the letters in order to make an animal:\n${e2Scr(a.en)}`,[a.en],'loose',{hint:'Empieza por la letra «'+a.en[0]+'».'}));
+  });
+  /* huecos de letras */
+  [['kangaroo','kang_roo','a',['e','o','u']],['elephant','ele_ant','ph',['f','ff','v']],['giraffe','gira_e','ff',['f','pp','gg']],['parrot','pa_ot','rr',['r','l','ll']],['rabbit','ra_it','bb',['b','pp','p']],['butterfly','bu_erfly','tt',['t','dd','d']],['lizard','li_ard','z',['s','zz','ss']],['penguin','pen_in','gu',['g','j','gw']],['crocodile','croc_dile','o',['a','e','u']],['ostrich','ostri_','ch',['sh','tch','c']],['jaguar','jag_ar','u',['o','a','w']],['monkey','mon_ey','k',['c','ck','kk']],['spider','sp_der','i',['y','a','e']],['zebra','_ebra','z',['s','x','c']],['tiger','ti_er','g',['j','k','h']],['owl','o_l','w',['u','v','a']],['snake','sna_e','k',['c','q','ck']]]
+   .forEach(([w,g,ans,wr])=>T.push(e2mcw(`Complete the word: ${g}`,ans,wr,`Se escribe ${w}.`,{_u:w+'|gap'})));
+  /* plurales */
+  [['butterfly','butterflies',['butterflys','butterflyes','butterflyies']],['ostrich','ostriches',['ostrichs','ostrichies','ostrichses']],['monkey','monkeys',['monkies','monkeyes','monkeis']]]
+   .forEach(([s,p,wr])=>{T.push(e2mcw(`One ${s}, two ___`,p,wr,'',{_u:'pl'+s}));W.push(tx(`✍️ Write the plural:\none ${s}, two ___`,[p],'loose',s==='butterfly'?{hint:'y → ies'}:{}));});
+  [['cat','cats'],['duck','ducks'],['zebra','zebras'],['lizard','lizards'],['giraffe','giraffes']].forEach(([s,p])=>W.push(tx(`✍️ Write the plural:\none ${s}, three ___`,[p],'loose')));
+  /* categorías */
+  const of=(g)=>E2_ANI.filter(a=>a.grp===g).map(a=>a.en);
+  const not=(...g)=>E2_ANI.filter(a=>!g.includes(a.grp)).map(a=>a.en);
+  of('bird').forEach(b=>T.push(e2mc('Which animal is a bird?',b,not('bird','insect','arachnid','amphibian'),'',{_u:b})));
+  ['bee','butterfly'].forEach(b=>T.push(e2mc('Which animal is an insect?',b,['frog','cat','goat','lizard','duck','snake','zebra','spider'].filter(x=>true),'¡Cuidado! La araña (spider) tiene 8 patas y NO es un insecto.',{_u:b})));
+  of('reptile').forEach(b=>T.push(e2mc('Which animal is a reptile?',b,['frog','cat','duck','goat','bee','rabbit','zebra','parrot'],'',{_u:b})));
+  T.push(e2mcw('Which animal is an amphibian?','frog',['snake','lizard','crocodile'],'La rana vive en el agua y en la tierra: es un anfibio.',{_u:'amph'}));
+  ['cat','goat','kangaroo','zebra','tiger','elephant','rabbit','monkey'].forEach(b=>T.push(e2mc('Which animal is a mammal?',b,['lizard','snake','duck','frog','bee','crocodile','parrot','butterfly'],'',{_u:b})));
+  ['frog','bee','snake','duck'].forEach(b=>T.push(e2mc('Which animal is NOT a mammal?',b,['cat','goat','zebra','tiger','rabbit','monkey','elephant','kangaroo'],'',{_u:b})));
+  ['bee','butterfly','spider','lizard'].forEach(b=>T.push(e2mc('Which animal is NOT a bird?',b,['duck','parrot','owl','penguin','ostrich'],'',{_u:b})));
+  ['frog','cat','rabbit'].forEach(b=>T.push(e2mc('Which animal is NOT a reptile?',b,['snake','lizard','crocodile'],'',{_u:b})));
+  /* quién puede/no puede */
+  T.push(e2mcw('Which animal cannot fly?','ostrich',['parrot','owl','duck'],'El avestruz es un ave enorme y pesada: ¡no vuela, pero corre muy rápido!',{_u:'nf1'}));
+  T.push(e2mcw('Which animal cannot fly?','penguin',['butterfly','bee','parrot'],'El pingüino es un ave que no vuela, pero nada genial.',{_u:'nf2'}));
+  T.push(e2mcw('Which two birds cannot fly?','penguin and ostrich',['parrot and owl','duck and owl','parrot and ostrich'],'',{_u:'nf3'}));
+  T.push(e2mcw('Which animal can fly?','parrot',['snake','zebra','crocodile'],'',{_u:'f1'}));
+  T.push(e2mcw('Which animal can fly?','butterfly',['frog','lizard','rabbit'],'',{_u:'f2'}));
+  T.push(e2mcw('How many legs has a spider?','eight',['six','four','ten'],'La araña tiene 8 patas.',{_u:'legs8'}));
+  T.push(e2mcw('How many legs has a bee?','six',['eight','four','two'],'Los insectos tienen 6 patas.',{_u:'legs6'}));
+  T.push(e2mcw('Which animal has no legs?','snake',['lizard','frog','crocodile'],'',{_u:'legs0'}));
+  /* ¿quién es? */
+  T.push(e2mcw('Which animal is the tallest in the world?','giraffe',['elephant','zebra','ostrich'],'',{_u:'tall'}));
+  T.push(e2mcw('Which is the biggest land animal?','elephant',['giraffe','tiger','zebra'],'',{_u:'big'}));
+  T.push(e2mcw('Which is the biggest bird in the world?','ostrich',['penguin','parrot','owl'],'',{_u:'bigb'}));
+  T.push(e2mcw('Which animal makes honey?','bee',['butterfly','spider','ostrich'],'',{_u:'honey'}));
+  T.push(e2mcw('Which animal makes a web?','spider',['bee','snake','lizard'],'',{_u:'webm'}));
+  T.push(e2mcw('Which animal lives in the Arctic?','polar bear',['zebra','jaguar','kangaroo'],'',{_u:'arctic'}));
+  [['cat','meow',['quack','croak','hoo hoo']],['duck','quack',['meow','croak','hoo hoo']],['frog','croak',['quack','meow','hoo hoo']],['owl','hoo hoo',['quack','meow','croak']]]
+   .forEach(([an,snd,wr])=>{T.push(e2mcw(`Which animal says «${snd}»?`,an,['cat','duck','frog','owl'].filter(x=>x!==an),'',{_u:'snd'+an}));});
+  /* escritas: quién es */
+  [['It makes honey.','bee'],['It makes a web.','spider'],['It has a pouch.','kangaroo'],['It is the tallest animal.','giraffe'],['It is the biggest land animal.','elephant'],['It is the biggest bird.','ostrich'],['It has no legs.','snake'],['It says «quack».','duck'],['It says «croak».','frog'],['It says «meow».','cat']]
+   .forEach(([c,a])=>W.push(tx(`✍️ Which animal is it? Write its name.\n${c}`,[a],'loose')));
+  [['one parrot, two ___ (plural)','parrots'],['one rabbit, two ___ (plural)','rabbits']].forEach(([q,a])=>W.push(tx('✍️ Write the plural:\n'+q,[a],'loose')));
+  return {T:e2dedupe(T),W:e2dedupe(W)};
+}
+
+/* ═════════════ 2 · HABITATS (Vocabulary 1) ═════════════ */
+const E2_HAB=[
+ {w:'hive',en:'a hive',es:['colmena'],bad:['hyve','hivee','hiave'],def:'This is the home of bees.',conf:[]},
+ {w:'web',en:'a web',es:['telaraña','tela de araña'],em:'🕸️',bad:['wep','webb','weeb'],def:'A spider makes it to catch insects.',conf:[]},
+ {w:'ice',en:'ice',es:['hielo'],em:'🧊',bad:['ise','iec','iyce'],def:'It is frozen water. It is very cold and hard.',conf:['snow']},
+ {w:'forest',en:'a forest',es:['bosque'],em:'🌲',bad:['forist','forrst','foerst'],def:'It is a big place with lots of trees.',conf:['rainforest']},
+ {w:'desert',en:'a desert',es:['desierto'],em:'🏜️',bad:['desart','desurt','deserd'],def:'It is very hot and dry. It has lots of sand and very little water.',conf:[]},
+ {w:'island',en:'an island',es:['isla'],em:'🏝️',bad:['iland','islend','ilend'],def:'It is land with water all around it.',conf:[]},
+ {w:'underground',en:'underground',es:['bajo tierra','bajo el suelo','bajo la tierra','debajo de la tierra','subterráneo'],bad:['undergroud','undergrund','undaground'],def:'It means below the ground.',conf:['cave']},
+ {w:'wetlands',en:'wetlands',es:['humedales','humedal','zonas húmedas','pantanos'],bad:['wetlans','wetlandz','wetlandes'],def:'It is land covered with water, like a swamp.',conf:['mud']},
+ {w:'nest',en:'a nest',es:['nido'],bad:['nesst','nast','nesd'],def:'Birds make it with sticks and leaves. They keep their eggs in it.',conf:[]},
+ {w:'mud',en:'mud',es:['barro','lodo'],bad:['mudd','muud','mudh'],def:'It is wet, soft and sticky earth.',conf:['wetlands']},
+ {w:'grasslands',en:'grasslands',es:['praderas','pradera','pastizales','pastizal','llanuras'],bad:['grasslans','grazlands','grasslandes'],def:'They are big, flat lands with lots of grass and very few trees.',conf:[]},
+ {w:'snow',en:'snow',es:['nieve'],em:'❄️',bad:['snoo','snou','snowe'],def:'It is soft, white and cold. It falls from the sky in winter.',conf:['ice']},
+ {w:'rainforest',en:'a rainforest',es:['selva','selva tropical','bosque tropical','bosque lluvioso'],bad:['rainforrest','reinforest','rainforist'],def:'It is a hot, wet forest with lots of rain and very tall trees.',conf:['forest']},
+ {w:'cave',en:'a cave',es:['cueva','caverna','gruta'],bad:['kave','caive','cayve'],def:'It is a big hole in a mountain or under the ground.',conf:['underground']},
+];
+const e2H=w=>E2_HAB.find(h=>h.w===w);
+const E2_HEN=E2_HAB.map(h=>h.en);
+const E2_HES=E2_HAB.map(h=>h.es[0]);
+// distractores que NO sean confundibles con la respuesta
+const e2hPool=(h,key)=>E2_HAB.filter(x=>x!==h&&!h.conf.includes(x.w)&&!x.conf.includes(h.w)).map(x=>key==='es'?x.es[0]:x.en);
+// dónde vive cada animal: [animal, art, plural?, respuesta (en de hábitat), distractores seguros]
+const E2_LIVES=[
+ ['bee','a',0,'a hive',['a web','ice','snow','mud']],
+ ['spider','a',0,'a web',['a hive','ice','snow']],
+ ['polar bear','a',0,'ice',['a desert','a rainforest','a hive','grasslands']],
+ ['parrot','a',0,'a rainforest',['ice','a web','a hive']],
+ ['monkey','a',0,'a rainforest',['ice','a web','a hive']],
+ ['jaguar','a',0,'a rainforest',['ice','snow','a hive','a web']],
+ ['zebra','a',0,'grasslands',['ice','snow','a hive','a web']],
+ ['giraffe','a',0,'grasslands',['ice','snow','a hive','a web']],
+ ['elephant','an',0,'grasslands',['ice','snow','a hive','a web']],
+ ['kangaroo','a',0,'grasslands',['ice','snow','a hive','a web']],
+ ['ostrich','an',0,'grasslands',['ice','snow','a hive','a web']],
+ ['crocodile','a',0,'wetlands',['ice','snow','a hive','a web']],
+ ['frog','a',0,'wetlands',['ice','snow','a hive','a web']],
+ ['duck','a',0,'wetlands',['a hive','a web','ice']],
+ ['rabbit','a',0,'underground',['a web','a hive','ice']],
+ ['lizard','a',0,'a desert',['ice','snow','a hive','a web']],
+ ['owl','an',0,'a forest',['a hive','a web','mud','ice']],
+ ['tiger','a',0,'a forest',['ice','a hive','a web']],
+];
+const E2_LEARN_HAB=`<h3>Animal habitats 🏡</h3>
+<p>Un <b>habitat</b> (en español, «hábitat») es el lugar donde vive un animal. ¡Fíjate en <b>a / an</b>!</p>
+<p>🐝 <b>a hive</b> = una colmena (casa de las abejas)<br>🕸️ <b>a web</b> = una telaraña<br>🧊 <b>ice</b> = hielo<br>🌲 <b>a forest</b> = un bosque<br>🏜️ <b>a desert</b> = un desierto<br>🏝️ <b>an island</b> = una isla (¡<b>an</b>, porque empieza por vocal!)<br>⛏️ <b>underground</b> = bajo tierra</p>
+<p>💧 <b>wetlands</b> = humedales (tierra cubierta de agua)<br>🪺 <b>a nest</b> = un nido<br>🟤 <b>mud</b> = barro<br>🌾 <b>grasslands</b> = praderas<br>❄️ <b>snow</b> = nieve<br>🌴 <b>a rainforest</b> = una selva (bosque tropical con mucha lluvia)<br>🕳️ <b>a cave</b> = una cueva</p>
+<p>🧠 <b>Sin a / an:</b> <b>ice</b>, <b>snow</b> y <b>mud</b> (no se pueden contar), <b>underground</b> (no es un nombre, es «bajo tierra») y los plurales <b>wetlands</b> y <b>grasslands</b>.</p>
+<p>⚠️ <b>desert</b> (desierto) lleva <b>una s</b>. ¡<b>dessert</b>, con dos s, es el postre! 🍰</p>
+<p>🔎 <b>Estrategia: palabras compuestas</b> — mira estas: <b>rain + forest</b>, <b>grass + lands</b>, <b>wet + lands</b>, <b>under + ground</b>.</p>`;
+
+function e2BuildHab(){
+  const T=[],W=[];
+  E2_HAB.forEach(h=>{
+    const es=h.es[0];
+    T.push(e2mc(`¿Qué significa «${h.en}»?`,es,e2hPool(h,'es').concat([])));
+    T.push(e2mc(`¿Cómo se dice «${es}» en inglés?`,h.en,e2hPool(h,'en')));
+    T.push(e2mc(`Read: «${h.def}»\nWhat is it?`,h.en,e2hPool(h,'en')));
+    T.push(e2mcw('Which word is spelled correctly?',h.w,h.bad,'',{_u:'sp'+h.w}));
+    if(h.em) T.push(e2mc(`${h.em} What habitat is this?`,h.en,e2hPool(h,'en'),'',{_u:'em'+h.w}));
+    W.push(tx(`✍️ Escribe en inglés: ${es}${h.em?' '+h.em:''}`,[h.en,h.w],'loose'));
+    W.push(tx(`✍️ Escribe en español: ${h.en}`,h.es,'loose'));
+    W.push(tx(`✍️ Read the clue and write the habitat:\n${h.def}`,[h.en,h.w],'loose'));
+    W.push(tx(h.en.split(' ').length>1?'🎧 Listen and write the words.':'🎧 Listen and write the word.',[h.en,h.w],'loose',{say:h.en,sayLang:E2L}));
+    if(!/^(ice|mud)$/.test(h.w)) W.push(tx(`✍️ Put the letters in order to make a habitat word:\n${e2Scr(h.w)}`,[h.w,h.en],'loose',{hint:'Empieza por «'+h.w[0]+'».'}));
+  });
+  /* a / an */
+  [['hive','a'],['web','a'],['forest','a'],['desert','a'],['island','an'],['nest','a'],['rainforest','a'],['cave','a']].forEach(([w,art])=>{
+    const other=art==='a'?'an':'a';
+    T.push(e2mcw('Which one is correct?',`${art} ${w}`,[`${other} ${w}`,`${art} ${w}s`,`${other} ${w}s`],art==='an'?'«island» empieza por sonido de vocal: an island.':'',{_u:'art'+w}));
+    W.push(tx(`✍️ Write a or an:\n___ ${w}`,[art],'loose'));
+  });
+  /* ¿dónde vive? */
+  E2_LIVES.forEach(([an,art,pl,hab,bad])=>{
+    const ap=E2_ANI.find(a=>a.en===an);
+    T.push(e2mc(`Where does ${art} ${an} live?`,hab,bad,'',{_u:'liv'+an}));
+    W.push(tx(`✍️ Complete the sentence with a habitat:\n${art.charAt(0).toUpperCase()+art.slice(1)} ${an} lives ${hab==='ice'?'on':'in'} ___.`,[hab,hab.replace(/^(a|an) /,'')],'loose'));
+  });
+  T.push(e2mcw('Where does a bird lay its eggs?','a nest',['a web','a hive','a cave'],'',{_u:'liv-bird'}));
+  W.push(tx('✍️ Complete the sentence with a habitat:\nA bird lays its eggs in ___.',['a nest','nest'],'loose'));
+  /* al revés: ¿quién vive aquí? */
+  [['a hive','bee',['kangaroo','penguin','zebra']],['a web','spider',['bee','duck','rabbit']],['ice','polar bear',['zebra','parrot','giraffe']],['a rainforest','parrot',['polar bear','zebra','penguin']],['grasslands','zebra',['polar bear','penguin','crocodile']],['wetlands','crocodile',['polar bear','zebra','penguin']],['underground','rabbit',['parrot','giraffe','butterfly']],['a desert','lizard',['polar bear','penguin','duck']],['a nest','parrot',['cat','zebra','elephant']]]
+   .forEach(([h,an,bad])=>{
+     const q=h==='a nest'?'Which animal lays eggs in a nest?':h==='ice'?'Which animal lives on the ice?':`Which animal lives in ${h}?`;
+     T.push(e2mcw(q,an,bad,'',{_u:'rev'+h}));
+   });
+  T.push(e2mcw('What is a habitat?','The place where an animal lives',['The food an animal eats','The sound an animal makes','The baby of an animal'],'Habitat = hábitat: el lugar natural donde vive un animal.',{_u:'whathab'}));
+  T.push(e2mcw('Which word means «muy caliente y seco, con arena»?','a desert',['a rainforest','snow','wetlands'],'',{_u:'dry'}));
+  T.push(e2mcw('Which habitat has lots of rain and very tall trees?','a rainforest',['a desert','ice','a cave'],'',{_u:'wet'}));
+  T.push(e2mcw('Land with water all around it is called…','an island',['a cave','a desert','a hive'],'',{_u:'isl2'}));
+  W.push(tx('✍️ What is the habitat of bees? Write it.',['a hive','hive'],'loose'));
+  W.push(tx('✍️ What does a spider make to catch insects?',['a web','web'],'loose'));
+  return {T:e2dedupe(T),W:e2dedupe(W)};
+}
+
+/* ═════════════ 3 · COMPOUND WORDS (strategy) ═════════════ */
+const E2_COMP=[ // palabra, parte 1, parte 2, español, ¿animal?, ¿de la unidad?
+ ['rainforest','rain','forest','selva',0,1],['grasslands','grass','lands','praderas',0,1],['wetlands','wet','lands','humedales',0,1],['underground','under','ground','bajo tierra',0,1],
+ ['butterfly','butter','fly','mariposa',1,1],['homework','home','work','deberes',0,1],
+ ['sunflower','sun','flower','girasol',0,0],['football','foot','ball','fútbol',0,0],['rainbow','rain','bow','arcoíris',0,0],['starfish','star','fish','estrella de mar',1,0],
+ ['seahorse','sea','horse','caballito de mar',1,0],['snowman','snow','man','muñeco de nieve',0,0],['toothbrush','tooth','brush','cepillo de dientes',0,0],['bedroom','bed','room','dormitorio',0,0],
+ ['notebook','note','book','cuaderno',0,0],['jellyfish','jelly','fish','medusa',1,0],['goldfish','gold','fish','pez de colores',1,0],['cupcake','cup','cake','magdalena',0,0],
+ ['popcorn','pop','corn','palomitas',0,0],['dragonfly','dragon','fly','libélula',1,0],['grasshopper','grass','hopper','saltamontes',1,0],['ladybird','lady','bird','mariquita',1,0],['honeybee','honey','bee','abeja de la miel',1,0],
+];
+const E2_BADPAIR=new Set(['under + brush','butter + ball','home + lands','home + room','sun + fish','foot + work','foot + man','sea + man','sea + bird','snow + ball','snow + bird','gold + man','rain + fly','sea + fish','butter + cake','lady + fish','rain + bird']); // parejas distractoras que formarían una palabra real
+const E2_NOCOMP=['elephant','kangaroo','giraffe','penguin','zebra','crocodile','parrot','monkey','tiger','desert','forest','cave','nest','habitat','jaguar','spider','lizard','snake'];
+const E2_LEARN_COMP=`<h3>Compound words (palabras compuestas) 🧩</h3>
+<p>Una <b>compound word</b> es una palabra <b>formada por dos palabras</b> que se juntan y forman una palabra nueva. ¡Como piezas de Lego!</p>
+<p>🌳 <b>rain + forest = rainforest</b> (selva)<br>🌾 <b>grass + lands = grasslands</b> (praderas)<br>💧 <b>wet + lands = wetlands</b> (humedales)<br>⛏️ <b>under + ground = underground</b> (bajo tierra)<br>🦋 <b>butter + fly = butterfly</b> (mariposa)<br>📚 <b>home + work = homework</b> (deberes)</p>
+<p>🌻 Más ejemplos: <b>sun + flower</b> = sunflower · <b>star + fish</b> = starfish · <b>sea + horse</b> = seahorse · <b>jelly + fish</b> = jellyfish · <b>gold + fish</b> = goldfish · <b>dragon + fly</b> = dragonfly · <b>grass + hopper</b> = grasshopper · <b>lady + bird</b> = ladybird · <b>honey + bee</b> = honeybee</p>
+<p>✅ Truco: <b>se escriben juntas</b>, sin espacio y sin guion, y cada parte es una palabra que ya conoces.</p>
+<p>❌ <b>No</b> son compuestas: elephant, kangaroo, giraffe, penguin, zebra, crocodile… (no se pueden partir en dos palabras con sentido).</p>`;
+function e2BuildComp(){
+  const T=[],W=[];
+  const word=c=>c[0];
+  const rev=c=>c[2]+c[1];
+  const drop=c=>c[1].slice(0,-1)+c[2];
+  const dup=c=>c[1]+c[2][0]+c[2];
+  E2_COMP.forEach((c,i)=>{
+    const [w,a,b,es,an,un]=c;
+    T.push(e2mcw(`${a} + ${b} = ?`,w,[rev(c),drop(c),dup(c)],`${a} + ${b} = ${w}`,{_u:'join'+w}));
+    // ¿qué dos palabras forman…?
+    const others=E2_COMP.filter(x=>x!==c);
+    const pairs=new Set();
+    const wr=[];
+    for(const o of e2Shuf(others)){ // mantiene una de las dos partes correctas y cambia la otra
+      const p=wr.length===0?`${a} + ${o[2]}`:wr.length===1?`${o[1]} + ${b}`:`${o[1]} + ${others[(others.indexOf(o)+5)%others.length][2]}`;
+      if(p!==`${a} + ${b}`&&!E2_BADPAIR.has(p)&&!pairs.has(p)&&!E2_COMP.some(x=>`${x[1]} + ${x[2]}`===p)){pairs.add(p);wr.push(p);}
+      if(wr.length===3)break;
+    }
+    T.push(e2mcw(`Which two words make «${w}»?`,`${a} + ${b}`,wr,'',{_u:'two'+w}));
+    W.push(tx(`✍️ Write the compound word:\n${a} + ${b}`,[w],'loose'));
+    W.push(tx(`✍️ Which two words make «${w}»? Write: word + word`,[`${a} + ${b}`,`${a}+${b}`,`${a} ${b}`],'loose'));
+    if(an&&!un) W.push(tx(`✍️ Join the words to make an animal:\n${a} + ${b}`,[w],'loose'));
+    if(!un) T.push(e2mc(`¿Qué significa «${w}»?`,es,E2_COMP.filter(x=>x!==c&&x[3]!==es).map(x=>x[3])));
+  });
+  [['rainforest','selva'],['wetlands','humedales'],['grasslands','praderas'],['underground','bajo tierra'],['butterfly','mariposa'],['homework','deberes']].forEach(([w,es])=>{
+    W.push(tx(`✍️ Escribe en inglés: ${es}`,[w],'loose'));
+    W.push(e2dict(w));
+  });
+  ['sunflower','football','starfish','seahorse'].forEach(w=>W.push(e2dict(w)));
+  // ¿es compuesta?
+  E2_COMP.forEach(c=>T.push(e2mc('Which of these is a compound word?',c[0],E2_NOCOMP,'',{_u:'iscomp'+c[0]})));
+  E2_NOCOMP.slice(0,12).forEach(n=>T.push(e2mc('Which of these is NOT a compound word?',n,E2_COMP.map(c=>c[0]),`«${n}» no se puede partir en dos palabras con sentido.`,{_u:'notcomp'+n})));
+  T.push(e2mcw('What is a compound word?','Two small words joined to make a new word',['A very long word','A word with no vowels','A word in two languages'],'Compound word = palabra compuesta.',{_u:'whatcomp'}));
+  T.push(e2mcw('Which animal name is a compound word?','butterfly',['elephant','giraffe','kangaroo'],'butter + fly',{_u:'animalcomp'}));
+  T.push(e2mcw('Which habitat name is a compound word?','rainforest',['desert','island','cave'],'rain + forest',{_u:'habcomp1'}));
+  T.push(e2mcw('Which habitat name is a compound word?','underground',['mud','ice','snow'],'under + ground',{_u:'habcomp2'}));
+  T.push(e2mcw('Which habitat name is a compound word?','wetlands',['forest','nest','desert'],'wet + lands',{_u:'habcomp3'}));
+  T.push(e2mcw('«grasslands» = grass + ___','lands',['land is','lance','lend'],'',{_u:'gl'}));
+  W.push(tx('✍️ A compound word has ___ small words. (one / two / ten)',['two','2'],'loose'));
+  return {T:e2dedupe(T),W:e2dedupe(W)};
+}
+
+/* ═════════════ 4 · TRAITS (Vocabulary 2) ═════════════ */
+const E2_TR=[
+ {w:'pouch',es:['bolsa','bolsa marsupial','marsupio','bolsillo'],bad:['powch','pouche','poutch'],sing:'a pouch',em:''},
+ {w:'fur',es:['pelaje','pelo'],bad:['furr','fuhr','phur'],sing:'fur'},
+ {w:'wings',es:['alas'],bad:['wingz','wengs','wyngs'],sing:'a wing'},
+ {w:'horns',es:['cuernos','cuerno'],bad:['hornz','hurns','hornes'],sing:'a horn'},
+ {w:'paws',es:['patas','pata','zarpas','patitas'],bad:['pawz','paus','pawes'],sing:'a paw'},
+];
+const E2_TRES={pouch:'bolsa',fur:'pelaje',wings:'alas',horns:'cuernos',paws:'patas'};
+const E2_FILL=['tail','teeth','legs','eyes','ears','nose'];
+const E2_LEARN_TR=`<h3>Animal traits (partes del cuerpo y rasgos) 🐾</h3>
+<p>🦘 <b>pouch</b> = bolsa (el canguro lleva a su cría en la <b>pouch</b>)<br>❄️🐻 <b>fur</b> = pelaje, pelo (¡<b>fur</b> no lleva -s!)<br>🦋 <b>wings</b> = alas (una <b>wing</b>, dos <b>wings</b>)<br>🐐 <b>horns</b> = cuernos (un <b>horn</b>, dos <b>horns</b>)<br>🐱 <b>paws</b> = patas de animal (una <b>paw</b>, cuatro <b>paws</b>)</p>
+<p>🧠 <b>Quién tiene qué:</b><br>• <b>kangaroo</b> → pouch<br>• <b>goat</b> → horns<br>• <b>butterfly, bee, parrot, owl…</b> → wings<br>• <b>polar bear, cat, rabbit, monkey, tiger…</b> → fur<br>• <b>cat, tiger, polar bear, rabbit…</b> → paws</p>
+<p>✅ <b>has / have</b>: A kangaroo <b>has</b> a pouch. · Birds <b>have</b> wings. · A cat <b>has</b> four paws. · Polar bears <b>have</b> thick fur.</p>
+<p>🦋 Una mariposa tiene <b>4</b> wings; un pájaro tiene <b>2</b>. ¡Hasta los pingüinos y los avestruces tienen wings, pero no vuelan!</p>
+<p>✏️ <b>pouch</b>: p-<b>ou</b>-ch · <b>paws</b>: acaba en -ws · <b>wings</b>: w-i-n-g-s</p>`;
+function e2BuildTr(){
+  const T=[],W=[];
+  E2_TR.forEach(t=>{
+    const es=E2_TRES[t.w];
+    T.push(e2mc(`¿Qué significa «${t.w}»?`,es,[...Object.values(E2_TRES),'plumas','cola','dientes','aletas','ojos']));
+    T.push(e2mc(`¿Cómo se dice «${es}» en inglés?`,t.w,[...E2_TR.map(x=>x.w),...E2_FILL]));
+    T.push(e2mcw('Which word is spelled correctly?',t.w,t.bad,'',{_u:'sp'+t.w}));
+    W.push(tx(`✍️ Escribe en inglés: ${es}`,[t.w],'loose'));
+    W.push(tx(`✍️ Escribe en español: ${t.w}`,t.es,'loose'));
+    W.push(e2dict(t.w));
+    W.push(tx(`✍️ Put the letters in order to make an animal trait:\n${e2Scr(t.w)}`,[t.w],'loose',{hint:'Empieza por «'+t.w[0]+'».'}));
+  });
+  /* completar frase con el rasgo */
+  [['A kangaroo carries its baby in its ___.','pouch',['horns','fur','wings']],
+   ['A polar bear has thick white ___ to stay warm.','fur',['wings','horns','pouch']],
+   ['A parrot flies with its ___.','wings',['horns','paws','pouch']],
+   ['A goat has two ___ on its head.','horns',['wings','paws','pouch']],
+   ['A cat has four soft ___.','paws',['horns','wings','pouch']],
+   ['Birds have ___ and they can fly.','wings',['horns','fur','pouch']],
+   ['A rabbit has soft ___ and long ears.','fur',['horns','wings','pouch']],
+   ['A tiger has big ___ and sharp claws.','paws',['wings','horns','pouch']]]
+   .forEach(([q,a,wr])=>{T.push(e2mcw(q,a,wr,'',{_u:'fr'+q}));W.push(tx('✍️ Complete the sentence with a trait (pouch, fur, wings, horns, paws):\n'+q,[a],'loose'));});
+  /* ¿quién lo tiene? (solo UNA opción lo tiene) */
+  [['pouch',['kangaroo','tiger','zebra','giraffe'],'kangaroo'],['pouch',['kangaroo','penguin','parrot','snake'],'kangaroo'],
+   ['horns',['goat','rabbit','zebra','parrot'],'goat'],['horns',['goat','cat','monkey','frog'],'goat'],
+   ['wings',['parrot','cat','snake','rabbit'],'parrot'],['wings',['butterfly','frog','lizard','tiger'],'butterfly'],['wings',['owl','zebra','kangaroo','crocodile'],'owl'],['wings',['bee','elephant','giraffe','spider'],'bee'],
+   ['fur',['polar bear','snake','frog','lizard'],'polar bear'],['fur',['cat','duck','crocodile','butterfly'],'cat'],['fur',['rabbit','parrot','lizard','frog'],'rabbit'],['fur',['monkey','snake','owl','crocodile'],'monkey'],
+   ['paws',['cat','parrot','snake','frog'],'cat'],['paws',['tiger','butterfly','lizard','bee'],'tiger'],['paws',['polar bear','spider','snake','frog'],'polar bear']]
+   .forEach(([tr,opts,ans],i)=>T.push(e2mcw(`Which animal has ${({pouch:'a pouch',fur:'fur',wings:'wings',horns:'horns',paws:'paws'})[tr]}?`,ans,opts.filter(x=>x!==ans),'',{_u:'has'+tr+i})));
+  T.push(e2mcw('Which animal has wings but cannot fly?','penguin',['parrot','bee','butterfly'],'¡Los pingüinos tienen wings, pero las usan para nadar!',{_u:'wnf'}));
+  T.push(e2mcw('Which animal has NO fur?','snake',['cat','rabbit','polar bear'],'',{_u:'nofur1'}));
+  T.push(e2mcw('Which animal has NO fur?','frog',['monkey','tiger','zebra'],'',{_u:'nofur2'}));
+  T.push(e2mcw('Which animal has NO wings?','rabbit',['owl','bee','parrot'],'',{_u:'nowing'}));
+  T.push(e2mcw('Which animal has a pouch?','kangaroo',['elephant','zebra','giraffe'],'',{_u:'pk'}));
+  /* has / have */
+  [['A kangaroo ___ a pouch.','has',['have','is','are']],['Birds ___ wings.','have',['has','is','am']],['A cat ___ four paws.','has',['have','are','is']],['Goats ___ horns.','have',['has','is','does']],['Polar bears ___ thick fur.','have',['has','is','are']],['A butterfly ___ four wings.','has',['have','are','is']],['My rabbit ___ soft fur.','has',['have','are','do']],['Monkeys ___ long arms.','have',['has','is','does']]]
+   .forEach(([q,a,wr])=>{T.push(e2mcw(q,a,wr,'',{_u:'hh'+q}));W.push(tx('✍️ Write has or have:\n'+q,[a],'loose'));});
+  T.push(e2mcw('Which sentence is correct?','Cats have fur.',['Cats have furs.','Cats has fur.','Cat have fur.'],'«fur» no lleva -s.',{_u:'cf'}));
+  T.push(e2mcw('Which sentence is correct?','A goat has two horns.',['A goat have two horns.','A goat has two horn.','A goat are two horns.'],'',{_u:'gh'}));
+  /* cuántos */
+  [['How many wings has a butterfly?','four',['two','six','eight']],['How many wings has a bird?','two',['four','six','one']],['How many paws has a cat?','four',['two','six','eight']],['How many horns has a goat?','two',['one','three','five']]]
+   .forEach(([q,a,wr])=>T.push(e2mcw(q,a,wr,'',{_u:'hm'+q})));
+  W.push(tx('✍️ How many wings has a butterfly? Write the number in letters.',['four','4'],'loose'));
+  W.push(tx('✍️ How many paws has a cat? Write the number in letters.',['four','4'],'loose'));
+  W.push(tx('✍️ How many wings has a bird? Write the number in letters.',['two','2'],'loose'));
+  /* singular / plural */
+  [['wing','wings'],['horn','horns'],['paw','paws']].forEach(([s,p])=>W.push(tx(`✍️ Write the plural:\none ${s}, two ___`,[p],'loose')));
+  /* quién es */
+  [['It carries its baby in a pouch.','kangaroo'],['It has horns and gives us milk.','goat'],['It has colourful wings and was a caterpillar.','butterfly']].forEach(([c,a])=>W.push(tx(`✍️ Which animal is it?\n${c}`,[a],'loose')));
+  [['Which trait helps a bird fly?','wings'],['Which trait keeps a polar bear warm?','fur'],['Which trait does a kangaroo use to carry its baby?','pouch']].forEach(([q,a])=>W.push(tx('✍️ '+q+' (pouch, fur, wings, horns, paws)',[a],'loose')));
+  return {T:e2dedupe(T),W:e2dedupe(W)};
+}
+
+/* ═════════════ 5 · GRAMMAR: Why…? Because… (cause and effect) ═════════════ */
+// aux: do / does (o null si la pregunta es especial); eff = efecto; cau = causa (la frase es «eff because cau.»)
+const E2_WHY=[
+ {id:'kang',aux:'does',subj:'a kangaroo',verb:'have',rest:'a pouch',eff:'A kangaroo has a pouch',cau:'it carries its baby',a:'Because it carries its baby.',w:['Because it flies.','Because it makes honey.','Because it swims under the ice.'],kw:[['carr'],['baby','babies','joey']],gap:['carries','A kangaroo has a pouch because it ___ its baby.']},
+ {id:'pbear',aux:'do',subj:'polar bears',verb:'have',rest:'thick fur',eff:'Polar bears have thick fur',cau:'it is very cold',a:'Because it is very cold.',w:['Because it is very hot.','Because they fly.','Because they live in a hive.'],kw:[['cold','freez','ice','snow','arctic']],gap:['cold','Polar bears have thick fur because it is very ___.']},
+ {id:'bird',aux:'do',subj:'birds',verb:'have',rest:'wings',eff:'Birds have wings',cau:'they fly',r:'fly',a:'Because they fly.',w:['Because they carry their babies.','Because they are cold.','Because they make webs.'],kw:[['fly','flies','flying']],gap:['fly','Birds have wings because they ___.']},
+ {id:'goat',aux:'does',subj:'a goat',verb:'have',rest:'horns',eff:'A goat has horns',cau:'it protects itself',r:'safe',a:'Because it protects itself.',w:['Because it flies.','Because it makes honey.','Because it carries its baby.'],kw:[['protect','defend','fight','defence','defense']],gap:['protects','A goat has horns because it ___ itself.']},
+ {id:'spider',aux:'does',subj:'a spider',verb:'make',rest:'a web',eff:'A spider makes a web',cau:'it catches insects',a:'Because it catches insects.',w:['Because it flies.','Because it is cold.','Because it carries its baby.'],kw:[['catch','trap','food','eat','insect','fly','flies','bug']],gap:['catches','A spider makes a web because it ___ insects.']},
+ {id:'bee',aux:'do',subj:'bees',verb:'live',rest:'in a hive',eff:'Bees live in a hive',cau:'they make honey there',a:'Because they make honey there.',w:['Because they build webs there.','Because it is very cold there.','Because they lay eggs in the sand.'],kw:[['honey','together','home','queen','live']],gap:['honey','Bees live in a hive because they make ___ there.']},
+ {id:'nest',aux:'do',subj:'birds',verb:'make',rest:'a nest',eff:'Birds make a nest',cau:'they keep their eggs safe',r:'safe',a:'Because they keep their eggs safe.',w:['Because they catch insects in it.','Because they live underground.','Because they need ice.'],kw:[['egg','chick','baby','babies','safe']],gap:['eggs','Birds make a nest because they keep their ___ safe.']},
+ {id:'giraffe',aux:'does',subj:'a giraffe',verb:'have',rest:'a long neck',eff:'A giraffe has a long neck',cau:'it eats leaves from tall trees',a:'Because it eats leaves from tall trees.',w:['Because it swims in the sea.','Because it lives underground.','Because it flies high.'],kw:[['leaves','leaf','tree','tall','high','food','eat']],gap:['leaves','A giraffe has a long neck because it eats ___ from tall trees.']},
+ {id:'elephant',aux:'does',subj:'an elephant',verb:'have',rest:'a long trunk',eff:'An elephant has a long trunk',cau:'it uses it to drink water',r:'water',a:'Because it uses it to drink water.',w:['Because it flies with it.','Because it makes honey with it.','Because it swims under the ice.'],kw:[['drink','water','food','eat','pick','smell','hand']],gap:['drink','An elephant has a long trunk because it uses it to ___ water.']},
+ {id:'rabbit',aux:'do',subj:'rabbits',verb:'live',rest:'underground',eff:'Rabbits live underground',cau:'it is safe there',r:'safe',a:'Because it is safe there.',w:['Because it is very hot there.','Because they fly there.','Because they catch insects there.'],kw:[['safe','hide','protect','home','baby','babies','sleep','danger','enem','predator']],gap:['safe','Rabbits live underground because it is ___ there.']},
+ {id:'lizard',aux:'does',subj:'a lizard',verb:'live',rest:'in the desert',eff:'A lizard lives in the desert',cau:'it likes the hot sun',a:'Because it likes the hot sun.',w:['Because it likes the snow.','Because it needs ice.','Because it makes webs.'],kw:[['sun','hot','heat','warm']],gap:['sun','A lizard lives in the desert because it likes the hot ___.']},
+ {id:'frog',aux:'do',subj:'frogs',verb:'live',rest:'near water',eff:'Frogs live near water',cau:'they need water',r:'water',a:'Because they need water.',w:['Because they need ice.','Because they are birds.','Because they make honey.'],kw:[['water','wet','pond','drink','swim']],gap:['need','Frogs live near water because they ___ water.']},
+ {id:'owl',aux:'does',subj:'an owl',verb:'sleep',rest:'in the day',eff:'An owl sleeps in the day',cau:'it hunts at night',a:'Because it hunts at night.',w:['Because it hunts in the day.','Because it is a fish.','Because it lives on the ice.'],kw:[['night','hunt','dark']],gap:['night','An owl sleeps in the day because it hunts at ___.']},
+ {id:'cat',aux:'does',subj:'a cat',verb:'have',rest:'soft paws',eff:'A cat has soft paws',cau:'it can walk without making a noise',a:'Because it can walk without making a noise.',w:['Because it can fly without wings.','Because it swims under the ice.','Because it makes honey.'],kw:[['quiet','silent','soft','sneak','noise']],gap:['noise','A cat has soft paws because it can walk without making a ___.']},
+ {id:'tiger',aux:'do',subj:'tigers',verb:'have',rest:'stripes',eff:'Tigers have stripes',cau:'the stripes help them hide in tall grass',r:'hide',a:'Because the stripes help them hide in tall grass.',w:['Because the stripes help them fly.','Because the stripes keep them warm in the snow.','Because the stripes help them make honey.'],kw:[['hide','camouflage','grass','forest','hunt']],gap:['hide','Tigers have stripes because the stripes help them ___ in tall grass.']},
+ {id:'parrot',aux:'does',subj:'a parrot',verb:'have',rest:'a strong beak',eff:'A parrot has a strong beak',cau:'it eats nuts and seeds',a:'Because it eats nuts and seeds.',w:['Because it drinks milk.','Because it eats leaves from tall trees.','Because it catches fish in the sea.'],kw:[['nut','seed','fruit','eat','food','crack','open']],gap:['seeds','A parrot has a strong beak because it eats nuts and ___.'],note:'beak = pico'},
+ {id:'bwing',aux:'do',subj:'bees',verb:'have',rest:'wings',eff:'Bees have wings',cau:'they fly from flower to flower',r:'fly',a:'Because they fly from flower to flower.',w:['Because they swim in the pond.','Because they carry their babies.','Because they are cold.'],kw:[['fly','flies','flying']],gap:['flower','Bees have wings because they fly from flower to ___.']},
+ {id:'ostrich',aux:null,q:'Why can’t an ostrich fly?',eff:'An ostrich can’t fly',cau:'it is too big and heavy',a:'Because it is too big and heavy.',w:['Because it has no wings.','Because it is too small.','Because it is a fish.'],kw:[['heavy','big','weigh','tall','large']],gap:['heavy','An ostrich can’t fly because it is too big and ___.']},
+ {id:'penguin',aux:null,q:'Why can penguins swim so well?',eff:'Penguins swim well',cau:'their wings work like paddles',r:'fly',a:'Because their wings work like paddles.',w:['Because they have a pouch.','Because they have horns.','Because they have long ears.'],kw:[['wing','flipper','paddle','swim']],gap:['wings','Penguins swim well because their ___ work like paddles.']},
+ {id:'pwhite',aux:null,q:'Why are polar bears white?',eff:'Polar bears are white',cau:'it helps them hide in the snow',r:'hide',a:'Because it helps them hide in the snow.',w:['Because they live in the rainforest.','Because they live in a hive.','Because they eat honey.'],kw:[['hide','snow','ice','camouflage','arctic','cold']],gap:['snow','Polar bears are white because it helps them hide in the ___.']},
+];
+const e2verb3=v=>({have:'has',make:'makes',live:'lives',sleep:'sleeps'})[v]||v+'s';
+const e2WQ=e=>e.q||`Why ${e.aux} ${e.subj} ${e.verb} ${e.rest}?`;
+const e2WS=e=>`${e.eff} because ${e.cau}.`;
+const E2_LEARN_WHY=`<h3>Why…? Because… ❓➡️💡</h3>
+<p>❓ <b>Why</b> = ¿por qué? (pregunta por la razón)<br>💡 <b>because</b> = porque (da la razón)</p>
+<p>📣 <b>Why do polar bears have thick fur?</b><br>✅ <b>Because</b> it is very cold.</p>
+<p>🧱 <b>Pregunta:</b> Why + <b>do</b> (varios animales) / <b>does</b> (un animal) + animal + verbo (sin -s)…?<br>✅ Why <b>does</b> a kangaroo <b>have</b> a pouch? ❌ Why does a kangaroo has a pouch?<br>✅ Why <b>do</b> birds <b>have</b> wings?</p>
+<p>🧱 <b>Frase:</b> <b>efecto</b> + <b>because</b> + <b>causa</b>.<br>🦘 A kangaroo has a pouch <b>because</b> it carries its baby.<br>🐦 Birds have wings <b>because</b> they fly.<br>🐻‍❄️ Polar bears have thick fur <b>because</b> it is very cold.</p>
+<p>🔎 <b>Estrategia: las adaptaciones de los animales.</b> Una <b>adaptación</b> es algo del cuerpo o de la forma de vida de un animal que le ayuda a vivir bien en su hábitat:</p>
+<p>🦘 pouch → lleva a su cría · 🐦 wings → vuela · 🐻‍❄️ thick fur → no pasa frío · 🐐 horns → se protege · 🕸️ web → atrapa insectos · 🪺 nest → guarda los huevos · 🦒 long neck → llega a las hojas altas · 🐘 trunk → bebe y agarra comida</p>
+<p>⚠️ ¡Ojo! Los <b>penguins</b> y los <b>ostriches</b> tienen wings, ¡pero no vuelan! El penguin las usa para nadar y el ostrich es demasiado grande y pesado.</p>
+<p>✏️ <b>because</b>: b-e-c-a-u-s-e (¡no es «becouse»!)</p>`.replace('🐻‍❄️','❄️🐻').replace('🐻‍❄️','❄️🐻');
+
+function e2BuildWhy(){
+  const T=[],W=[];
+  const sub=e2WQ;
+  E2_WHY.forEach(e=>{
+    const q=sub(e),s=e2WS(e);
+    T.push(e2mcw(q,e.a,e.w,e.note?e.note+'.':'',{_u:'why'+e.id}));
+    // pregunta que corresponde a una respuesta (sin razones repetidas)
+    const same=x=>(x.r||x.id)===(e.r||e.id);
+    const others=E2_WHY.filter(x=>!same(x));
+    T.push(e2mcw(`Which question matches this answer?\n«${e.a}»`,q,e2Sample(others,3).map(sub),'',{_u:'wq'+e.id}));
+    // chips: la pregunta y la frase
+    T.push(chips('Order the words:',q.split(' '),[q]));
+    if(s.split(' ').length<=10) T.push(chips('Order the words:',s.split(' '),[s]));
+    // gramática do/does
+    if(e.aux){
+      const other=e.aux==='do'?'does':'do';
+      const v3=e2verb3(e.verb);
+      const wr=[`Why ${other} ${e.subj} ${e.verb} ${e.rest}?`,`Why ${e.subj} ${e.verb} ${e.rest}?`,`Why ${e.aux} ${e.subj} ${v3} ${e.rest}?`];
+      T.push(e2mcw('Which question is correct?',q,wr,'Why + do/does + animal + verbo sin -s.',{_u:'wg'+e.id}));
+      W.push(tx(`✍️ Write do or does:\nWhy ___ ${e.subj} ${e.verb} ${e.rest}?`,[e.aux],'loose'));
+      T.push(e2mcw(`Which part is the REASON (the cause)?\n«${s}»`,e.cau,[e.eff,e.subj.charAt(0).toUpperCase()+e.subj.slice(1),e.rest],'La razón va después de «because».',{_u:'cause'+e.id}));
+    }
+    // escribir
+    W.push(e2key(`✍️ Answer with «Because…»:\n${q}`,[e.a],[['because'],...e.kw]));
+    W.push(tx(`✍️ Complete:\n${e.gap[1]}`,[e.gap[0]],'loose'));
+    const words=q.replace('?','').split(' ');
+    W.push(tx(`✍️ Put the words in order:\n${e2Shuf(words).join(' / ')} ?`,[q],'loose'));
+    W.push(e2key(`✍️ Join the two sentences with «because»:\n${e.eff}. ${e.cau.charAt(0).toUpperCase()+e.cau.slice(1)}.`,[s],[[e.eff.toLowerCase()],['because'],...e.kw]));
+  });
+  /* vocabulario why / because */
+  T.push(e2mcw('¿Qué significa «why»?','¿por qué?',['¿qué?','¿cuándo?','¿dónde?'],'',{_u:'v1'}));
+  T.push(e2mcw('¿Qué significa «because»?','porque',['pero','también','todavía'],'',{_u:'v2'}));
+  T.push(e2mcw('¿Cómo se dice «¿por qué?» en inglés?','Why',['What','When','Where'],'',{_u:'v3'}));
+  T.push(e2mcw('¿Cómo se dice «porque» en inglés?','because',['before','after','but'],'',{_u:'v4'}));
+  T.push(e2mcw('Which word asks for a reason?','Why',['When','Where','Who'],'',{_u:'v5'}));
+  T.push(e2mcw('Which word gives the reason?','because',['but','before','always'],'',{_u:'v6'}));
+  T.push(e2mcw('Which word starts the answer to a «Why» question?','Because',['Where','When','Who'],'',{_u:'v7'}));
+  T.push(e2mcw('Which word is spelled correctly?','because',['becouse','becuase','becase'],'',{_u:'v8'}));
+  T.push(e2mcw('Which word is spelled correctly?','why',['wy','whi','whay'],'',{_u:'v9'}));
+  T.push(e2mcw('«Why» asks for…','a reason',['a place','a time','a name'],'',{_u:'v10'}));
+  [['Polar bears have thick fur ___ it is very cold.','because',['but','or','before']],['Birds have wings ___ they can fly.','because',['but','or','after']],['A spider makes a web ___ it catches insects.','because',['but','or','never']],['Kangaroos have a pouch ___ they carry their babies.','because',['but','or','always']],['A goat has horns ___ it protects itself.','because',['but','or','before']]]
+   .forEach(([q,a,wr])=>T.push(e2mcw('Complete with the word that gives the REASON:\n'+q,a,wr,'',{_u:'bc'+q})));
+  /* do / does con why */
+  [['Why ___ polar bears have fur?','do',['does','is','are']],['Why ___ a spider make a web?','does',['do','is','are']],['Why ___ birds have wings?','do',['does','is','am']],['Why ___ a goat have horns?','does',['do','is','are']],['Why ___ frogs live near water?','do',['does','is','are']]]
+   .forEach(([q,a,wr])=>T.push(e2mcw(q,a,wr,'',{_u:'dd'+q})));
+  /* razón y efecto (cause and effect) */
+  T.push(e2mcw('Which answer is a good reason?\nWhy do birds have wings?','Because they fly.',['Because they are blue.','Because it is Monday.','Because they have a pouch.'],'',{_u:'ce2'}));
+  T.push(e2mcw('Which answer is a good reason?\nWhy does a polar bear have thick fur?','Because it lives in a very cold place.',['Because it lives in a hot desert.','Because it lives in a hive.','Because it lives in a web.'],'',{_u:'ce3'}));
+  T.push(e2mcw('Which animal trait helps an animal carry its baby?','a pouch',['wings','horns','fur'],'',{_u:'ce4'}));
+  T.push(e2mcw('Which animal trait helps an animal stay warm in the snow?','fur',['wings','horns','a pouch'],'',{_u:'ce5'}));
+  T.push(e2mcw('Which animal trait helps an animal fly?','wings',['fur','horns','paws'],'',{_u:'ce6'}));
+  T.push(e2mcw('Which animal trait helps a goat fight and protect itself?','horns',['wings','a pouch','paws'],'',{_u:'ce7'}));
+  T.push(e2mcw('«Because they fly.» Which question goes with this answer?','Why do birds have wings?',['Why do polar bears have fur?','Why does a goat have horns?','Why does a kangaroo have a pouch?'],'',{_u:'ce8'}));
+  /* traducir */
+  T.push(e2mcw('¿Cómo se dice «¿Por qué tienen alas los pájaros?» en inglés?','Why do birds have wings?',['Why does birds have wings?','Why birds have wings?','Because birds have wings.'],'',{_u:'tr1'}));
+  T.push(e2mcw('¿Cómo se dice «Porque vuelan» en inglés?','Because they fly.',['Why they fly.','Because they flies.','Why do they fly.'],'',{_u:'tr2'}));
+  T.push(e2mcw('¿Cómo se dice «Porque hace mucho frío» en inglés?','Because it is very cold.',['Because it is very hot.','Why it is very cold.','Because is very cold.'],'',{_u:'tr3'}));
+  W.push(tx('✍️ Escribe en inglés: ¿Por qué?',['Why'],'loose'));
+  W.push(tx('✍️ Escribe en inglés: porque',['because'],'loose'));
+  W.push(tx('✍️ Escribe en español: why',['por qué','porque'],'loose'));
+  W.push(tx('✍️ Escribe en español: because',['porque'],'loose'));
+  W.push(tx('✍️ Escribe en inglés: ¿Por qué tienen alas los pájaros?',['Why do birds have wings?','Why do birds have wings'],'loose'));
+  W.push(tx('✍️ Escribe en inglés: Porque vuelan.',['Because they fly.','Because they can fly.'],'loose'));
+  W.push(tx('✍️ Escribe en inglés: Porque hace mucho frío.',['Because it is very cold.','Because it’s very cold.',"Because it's very cold."],'loose'));
+  W.push(tx('✍️ Escribe en inglés: ¿Por qué tiene un canguro una bolsa?',['Why does a kangaroo have a pouch?'],'loose'));
+  W.push(tx('✍️ Write the word that asks for a reason.',['Why','why'],'loose'));
+  W.push(tx('✍️ Write the word that gives the reason.',['because','Because'],'loose'));
+  W.push(tx('✍️ Write the answer start:\nWhy does a spider make a web? ___ it catches insects.',['Because'],'loose'));
+  ['Because they fly.','Because it is very cold.','Because it carries its baby.','Because it protects itself.'].forEach(s=>W.push(e2dict(s,true)));
+  return {T:e2dedupe(T),W:e2dedupe(W)};
+}
+
+/* ═════════════ 6 · READING (fichas de animales) ═════════════ */
+const E2_LEARN_READ=`<h3>Animal fact files 📖</h3>
+<p>1️⃣ Lee el texto <b>despacio</b>. No pasa nada si no entiendes todas las palabras.</p>
+<p>2️⃣ Lee la pregunta y busca en el texto las <b>palabras clave</b> (animal, lugar, número…).</p>
+<p>3️⃣ <b>Where</b> = ¿dónde? · <b>Why</b> = ¿por qué? · <b>How many</b> = ¿cuántos? · <b>What</b> = ¿qué? · <b>Which</b> = ¿cuál?</p>
+<p>4️⃣ Si preguntan <b>Why</b>, la respuesta empieza por <b>Because</b>…</p>`;
+const E2_TEXTS=[
+ {id:'t1',title:'Kiki the kangaroo',em:'🦘',
+  body:'Kiki is a kangaroo. She lives in the grasslands in Australia. Kiki has strong back legs and she hops very fast. She has a pouch because she carries her baby there. A baby kangaroo is called a joey. When it is very hot, Kiki rests in the shade because she doesn’t like the hot sun.',
+  test:[
+   e2mcx('Where does Kiki live?','In the grasslands',['In a rainforest','In a cave','On the ice']),
+   e2mcx('Why does Kiki have a pouch?','Because she carries her baby',['Because she flies','Because she swims','Because she is cold']),
+   e2mcx('What is a baby kangaroo called?','A joey',['A pouch','A kitten','A cub']),
+   e2mcx('How does Kiki move fast?','She hops',['She flies','She swims','She slides']),
+   e2mcx('Why does Kiki rest in the shade?','Because it is very hot',['Because it is very cold','Because she is a bird','Because she makes honey']),
+  ],
+  write:[
+   tx('What is Kiki’s baby called?','A joey.','keys',{keys:[['joey']]}),
+   tx('Where does Kiki live?','In the grasslands.','keys',{keys:[['grassland']]}),
+   tx('Why does Kiki have a pouch? Answer with «Because…»','Because she carries her baby.','keys',{keys:[['because'],['carr'],['baby','joey']]}),
+  ]},
+ {id:'t2',title:'Polar bears and penguins',em:'❄️',
+  body:'Polar bears live in the Arctic, in the north of the world. Penguins live in the south, in a very cold place called Antarctica. Polar bears and penguins never meet! A polar bear has thick fur and big paws. It lives on the ice and in the snow. A penguin is a bird. It has wings, but it can’t fly. It swims very fast because its wings work like paddles.',
+  test:[
+   e2mcx('Where do polar bears live?','In the Arctic',['In Antarctica','In a desert','In a rainforest']),
+   e2mcx('What does a polar bear have?','Thick fur and big paws',['A pouch and wings','Horns and wings','A web and a hive']),
+   e2mcx('Can a penguin fly?','No, it can’t',['Yes, it can','Yes, very high','Only at night']),
+   e2mcx('Why can penguins swim fast?','Because their wings work like paddles',['Because they have thick fur','Because they have a pouch','Because they have horns']),
+   e2mcx('Do polar bears and penguins meet?','No, they don’t',['Yes, every day','Yes, in the desert','Yes, in the rainforest']),
+  ],
+  write:[
+   tx('Where do penguins live?','In the south, in Antarctica.','keys',{keys:[['south','antarctica']]}),
+   tx('Can a penguin fly?','No, it can’t.','keys',{keys:[['no']]}),
+   tx('Why can penguins swim fast? Answer with «Because…»','Because their wings work like paddles.','keys',{keys:[['because'],['wing','paddle']]}),
+  ]},
+ {id:'t3',title:'Bees and spiders',em:'🐝',
+  body:'Bees and spiders are small, but they are very different. Bees are insects. They have six legs and four wings. Bees live in a hive and they make honey. Spiders are not insects. A spider has eight legs and no wings. It makes a web because it catches insects to eat.',
+  test:[
+   e2mcx('How many legs has a bee?','Six',['Eight','Four','Two']),
+   e2mcx('How many legs has a spider?','Eight',['Six','Four','Ten']),
+   e2mcx('Where do bees live?','In a hive',['In a web','In a cave','In a nest']),
+   e2mcx('Why does a spider make a web?','Because it catches insects',['Because it makes honey','Because it flies','Because it is cold']),
+   e2mcx('Which animal has wings?','The bee',['The spider','Both of them','None of them']),
+  ],
+  write:[
+   tx('What do bees make?','Honey.','keys',{keys:[['honey']]}),
+   tx('Is a spider an insect?','No, it isn’t.','keys',{keys:[['no']]}),
+   tx('How many legs has a spider?','Eight.','keys',{keys:[['eight','8']]}),
+  ]},
+ {id:'t4',title:'The ostrich',em:'🐦',
+  body:'The ostrich is the biggest bird in the world. It has two wings, but it can’t fly because it is too big and heavy. The ostrich runs very fast on the grasslands. It has two long legs and a very long neck. Ostrich eggs are the biggest eggs in the world!',
+  test:[
+   e2mcx('What is the biggest bird in the world?','The ostrich',['The penguin','The parrot','The owl']),
+   e2mcx('Can an ostrich fly?','No, it can’t',['Yes, it can','Yes, very high','Yes, at night']),
+   e2mcx('Why can’t an ostrich fly?','Because it is too big and heavy',['Because it has no wings','Because it is too small','Because it lives in the water']),
+   e2mcx('Where does the ostrich run fast?','On the grasslands',['On the ice','In the rainforest','Under the ground']),
+   e2mcx('How many legs has an ostrich?','Two',['Four','Six','Eight']),
+  ],
+  write:[
+   tx('What are the biggest eggs in the world?','Ostrich eggs.','keys',{keys:[['ostrich']]}),
+   tx('How many wings has an ostrich?','Two.','keys',{keys:[['two','2']]}),
+   tx('Why can’t an ostrich fly? Answer with «Because…»','Because it is too big and heavy.','keys',{keys:[['because'],['big','heavy']]}),
+  ]},
+];
+function e2mcx(q,ans,wrong){return mc(q,ans,wrong,'');}
+E2_TEXTS.forEach(t=>[...t.test,...t.write].forEach(q=>{q._u=t.id+'|'+(q.t==='mc'?q.ans:q.q);}));
+
+/* ═════════════ 7 · RETOS Y CURIOSIDADES ═════════════ */
+const E2_TF=v=>v?['true','yes','verdadero','cierto','sí','si','t']:['false','no','falso','mentira','f'];
+const E2_TFS=[
+ ['A butterfly has four wings.',1],['Kangaroos carry their babies in a pouch.',1],['Polar bears live in the Arctic.',1],['A spider has eight legs.',1],['Bees make honey.',1],['Penguins have wings.',1],['A giraffe is the tallest animal in the world.',1],['Elephants are the biggest land animals.',1],['Owls hunt at night.',1],['A crocodile is a reptile.',1],['An ostrich has wings.',1],
+ ['Spiders are insects.',0],['Snakes have four legs.',0],['A penguin can fly.',0],['A goat has a pouch.',0],['A frog is a bird.',0],['Polar bears live in the desert.',0],['A bee lives in a web.',0],['Giraffes live on the ice.',0],['Parrots have horns.',0],['A zebra has orange stripes.',0],['A monkey is a reptile.',0],
+];
+const E2_RID=[ // adivinanzas «I am…»
+ ['I have eight legs and I make a web. What am I?','spider'],['I live in a hive and I make honey. What am I?','bee'],['I am the tallest animal and I have a very long neck. What am I?','giraffe'],
+ ['I hop and I carry my baby in my pouch. What am I?','kangaroo'],['I am a bird. I can’t fly, but I swim very well. What am I?','penguin'],['I am white, I live on the ice and I have thick fur. What am I?','polar bear'],
+ ['I have no legs and I slide on the ground. What am I?','snake'],['I have a long trunk and big ears. What am I?','elephant'],['I have black and white stripes and I live in the grasslands. What am I?','zebra'],
+ ['I have wings, but I am not a bird. Before, I was a caterpillar. What am I?','butterfly'],['I am a bird with big eyes. I hunt at night. What am I?','owl'],['I am a big cat with orange fur and black stripes. What am I?','tiger'],
+ ['I live in the rainforest. I am a big cat with spots. What am I?','jaguar'],['I am a big reptile with a long tail and big teeth. I live in wetlands. What am I?','crocodile'],
+ ['I am a small reptile with four legs. I love the hot sun in the desert. What am I?','lizard'],['I climb trees and I love bananas. What am I?','monkey'],['I have horns and I give milk. What am I?','goat'],
+ ['I say «croak» and I jump. What am I?','frog'],['I am the biggest bird in the world. I can’t fly. What am I?','ostrich'],['I am a bird with colourful feathers and I can copy words. What am I?','parrot'],
+];
+const E2_JOKES=[ // [pregunta, respuesta, 3 falsas, explicación en español]
+ ['What do you call a lazy kangaroo?','A pouch potato',['A hop dog','A sleepy bear','A jump rope'],'«Pouch potato» suena como «couch potato» (persona vaga que se pasa el día en el sofá) y «pouch» es la bolsa del canguro.'],
+ ['Why did the spider get a computer?','To make a website',['To eat honey','To fly south','To dig a hole'],'«Web» es la telaraña… ¡y también la web de internet!'],
+ ['What kind of key opens a banana?','A monkey',['A turkey','A donkey','A big key'],'«Monkey» rima con «key» (llave): ¡una llave-mono!'],
+ ['What do you call a bee that can’t make up its mind?','A maybe',['A queen','A honey','A buzzer'],'«Maybe» (quizás) suena casi como «may-bee», es decir, «puede-abeja».'],
+ ['What do you call a bear with no teeth?','A gummy bear',['A polar bear','A teddy bear','A grumpy bear'],'«Gummy bear» es un osito de gominola, ¡y «gummy» también quiere decir sin dientes!'],
+ ['Why are frogs always happy?','They eat whatever bugs them',['They have big eyes','They live in a pond','They can swim'],'«Bug» es un bichito y también «molestar»: comen lo que les «bugs» (molesta).'],
+ ['What do you call a penguin in the desert?','Lost',['Hot','A camel','Thirsty'],'¡Un pingüino en el desierto está perdido (lost)!'],
+ ['What do you call a fly with no wings?','A walk',['A bee','A spider','A butterfly'],'«Fly» es mosca, pero sin alas… ¡es «a walk» (un paseo, porque ya no vuela)!'],
+ ['What do you call a duck that gets all A’s?','A wise quacker',['A smart goose','A big egg','A quick duckling'],'«Wise quacker» suena como «wise cracker» (un graciosillo): ¡un pato listo que hace «quack»!'],
+ ['What do you call a rabbit that tells jokes?','A funny bunny',['A happy hare','A silly carrot','A joking hole'],'«Funny bunny» rima: conejito gracioso.'],
+ ['Why can’t you play hide and seek with a giraffe?','Because they’re always spotted',['Because they are too fast','Because they sleep all day','Because they swim away'],'«Spotted» es «con manchas» y también «descubierto, visto».'],
+ ['Why did the elephant leave the circus?','He was tired of working for peanuts',['He was too small','He wanted to fly','He lost his ticket'],'«Work for peanuts» es trabajar por muy poco dinero.'],
+ ['Why was the cat sitting on the computer?','To keep an eye on the mouse',['To catch a fish','To feed the dog','To play the piano'],'«Mouse» es el ratón… ¡y también el ratón del ordenador!'],
+];
+const E2_JKEY={'A pouch potato':['pouch'],'To make a website':['website','web site'],'A monkey':['monkey'],'A maybe':['maybe'],'A gummy bear':['gummy'],'They eat whatever bugs them':['bug'],'Lost':['lost'],'A walk':['walk'],'A wise quacker':['quack'],'A funny bunny':['bunny'],'Because they’re always spotted':['spotted'],'He was tired of working for peanuts':['peanut'],'To keep an eye on the mouse':['mouse']};
+const E2_MATH=[ // texto, número, palabra (para las pistas)
+ ['A spider has 8 legs. How many legs have 2 spiders?',16,'sixteen',[14,18,10]],
+ ['A butterfly has 4 wings. How many wings have 3 butterflies?',12,'twelve',[7,16,10]],
+ ['A cat has 4 paws. How many paws have 3 cats?',12,'twelve',[7,16,10]],
+ ['A bee has 6 legs. How many legs have 2 bees?',12,'twelve',[8,10,14]],
+ ['A goat has 2 horns. How many horns have 5 goats?',10,'ten',[7,12,8]],
+ ['A bird has 2 wings. How many wings have 4 birds?',8,'eight',[6,10,12]],
+ ['A spider has 8 legs and a bee has 6 legs. How many legs have a spider and a bee together?',14,'fourteen',[12,16,2]],
+ ['There are 3 ducks and 2 frogs. How many animals are there?',5,'five',[6,4,1]],
+];
+function e2BuildReto(){
+  const T=[],W=[];
+  E2_RID.forEach(([q,a])=>{
+    T.push(e2mc('Riddle: '+q,a,E2_EN,'',{_u:'rid'+a}));
+    W.push(tx('✍️ Riddle: '+q,[a],'loose'));
+  });
+  E2_TFS.forEach(([s,v])=>{
+    W.push(tx(`✍️ True or false?\n${s}`,E2_TF(v),'loose'));
+    const opp=E2_TFS.filter(x=>x[1]!==v).map(x=>x[0]);
+    T.push(e2mcw(v?'Which sentence is TRUE?':'Which sentence is FALSE?',s,e2Sample(opp,3),'',{_u:'tf'+s}));
+  });
+  E2_JOKES.forEach(([q,a,wr,ex])=>{
+    T.push(e2mcw('😄 Joke time! '+q,a,wr,'Chiste: '+ex,{_u:'jk'+a}));
+    W.push(tx(`😄 Joke time! Write the answer (the key word is enough).\n${q}`,[a],'keys',{keys:[E2_JKEY[a]],joke:'¡Chiste! '+ex}));
+  });
+  E2_MATH.forEach(([q,n,wd,wr])=>{
+    T.push(e2mcw(q,String(n),wr.map(String),'',{_u:'m'+q}));
+    W.push(tx('✍️ Animal maths! '+q+' (write the number)',[String(n),wd],'loose'));
+  });
+  /* ¿cuál no encaja? */
+  T.push(e2mcw('Which word is NOT a habitat?','a parrot',['a hive','a desert','a cave'],'',{_u:'nh1'}));
+  T.push(e2mcw('Which word is NOT a habitat?','a goat',['a rainforest','a forest','wetlands'],'',{_u:'nh2'}));
+  T.push(e2mcw('Which word is NOT an animal trait?','a hive',['wings','horns','fur'],'',{_u:'nt1'}));
+  T.push(e2mcw('Which word is NOT an animal trait?','a desert',['paws','a pouch','wings'],'',{_u:'nt2'}));
+  T.push(e2mcw('Which word is NOT an animal?','grasslands',['zebra','giraffe','tiger'],'',{_u:'na1'}));
+  T.push(e2mcw('Which word is NOT an animal?','mud',['frog','snake','lizard'],'',{_u:'na2'}));
+  T.push(e2mcw('Which word is NOT a reptile?','frog',['snake','lizard','crocodile'],'',{_u:'nr1'}));
+  T.push(e2mcw('Which animal is NOT a mammal?','penguin',['cat','zebra','elephant'],'',{_u:'nm1'}));
+  /* desert / dessert */
+  T.push(e2mcw('A ___ is very hot and dry. It has lots of sand.','desert',['dessert','desart','dezert'],'«desert» (desierto) tiene una s. «dessert» (postre) tiene dos.',{_u:'dd1'}));
+  T.push(e2mcw('I love ice cream for ___.','dessert',['desert','desart','desurt'],'«dessert» (postre) lleva dos s: ¡dos porciones, por favor! 🍨',{_u:'dd2'}));
+  W.push(tx('✍️ Write the word «desierto» in English. (Careful: only ONE s!)',['desert'],'loose'));
+  /* frases correctas */
+  [['A kangaroo has a pouch.',['A kangaroo have a pouch.','A kangaroos has a pouch.','Kangaroo has a pouch.']],['Birds have wings.',['Birds has wings.','Bird have wings.','Birds have wing.']],['A zebra has black and white stripes.',['A zebra have black and white stripes.','A zebra has black and white stripe.','Zebra has black and white stripes.']],['Polar bears live on the ice.',['Polar bears lives on the ice.','Polar bear live on the ice.','Polar bears is on the ice.']],['A spider makes a web.',['A spider make a web.','A spider makes web a.','Spider makes a web.']]]
+   .forEach(([a,wr])=>T.push(e2mcw('Which sentence is correct?',a,wr,'',{_u:'sc'+a})));
+  /* ordenar */
+  [['A','zebra','has','black','and','white','stripes.'],['A','spider','has','eight','legs.'],['Bees','live','in','a','hive.'],['Penguins','have','wings','but','they','can’t','fly.'],['Why','do','polar','bears','live','on','the','ice?']]
+   .forEach(t=>T.push(chips('Order the words:',t,[t.join(' ')])));
+  /* sonidos */
+  [['Cats say ___.',['meow','miaow'],'🐱'],['Ducks say ___.',['quack'],'🦆'],['Frogs say ___.',['croak','ribbit'],'🐸']].forEach(([q,a,em])=>W.push(tx(`✍️ ${em} Animal sounds! ${q}`,a,'loose')));
+  /* ficha mezclada */
+  W.push(tx('✍️ Write one animal that has wings.',['butterfly'],'keys',{keys:[['bee','butterfly','parrot','owl','duck','penguin','ostrich','bird']],wb:1}));
+  W.push(tx('✍️ Which animal carries its baby in a pouch?',['kangaroo'],'loose'));
+  W.push(tx('✍️ Which animal makes honey?',['bee'],'loose'));
+  W.push(tx('✍️ Which animal is a reptile: frog, snake or duck?',['snake'],'loose'));
+  W.push(tx('✍️ Which animal is the tallest in the world?',['giraffe'],'loose'));
+  return {T:e2dedupe(T),W:e2dedupe(W)};
+}
+
+/* ═════════════ ENSAMBLAJE DEL PACK eng2 + CURIOSIDADES Y CHISTES ═════════════ */
+const E2_B={ani:e2BuildAni(),hab:e2BuildHab(),comp:e2BuildComp(),tr:e2BuildTr(),why:e2BuildWhy(),reto:e2BuildReto()};
+const E2_LEARN_RETO=`<h3>Retos y curiosidades 🏆</h3>
+<p>Aquí se mezcla todo: <b>adivinanzas</b> («I am…»), <b>true or false</b>, <b>mates con animales</b> 🧮, frases con errores, <b>desert / dessert</b> y… ¡<b>chistes en inglés</b>! 😄</p>
+<p>🎯 Si respondes bien sin mirar los apuntes, ¡estás listo para el Cycle Test!</p>`;
+const ENG2={
+  id:'eng2',subject:'Inglés',ct:'2º Cycle Test',date:'2026-11-17',
+  note:'Hecho con la hoja de contenidos del cole: Animals (23 animales), Animal habitats + compound words, Animal traits y Why…? because… (adaptaciones de los animales). Si algo no coincide con el libro, dímelo y lo cambio.',
+  simW:2,simT:2,
+  modules:[
+   {id:'e2_ani',nm:'Animals',em:'🐘',color:'#DC2626',learn:E2_LEARN_ANI,test:E2_B.ani.T,write:E2_B.ani.W},
+   {id:'e2_hab',nm:'Animal habitats',em:'🏡',color:'#0D9488',learn:E2_LEARN_HAB,test:E2_B.hab.T,write:E2_B.hab.W},
+   {id:'e2_comp',nm:'Compound words',em:'🧩',color:'#4F46E5',learn:E2_LEARN_COMP,test:E2_B.comp.T,write:E2_B.comp.W},
+   {id:'e2_tr',nm:'Animal traits',em:'🐾',color:'#EA580C',learn:E2_LEARN_TR,test:E2_B.tr.T,write:E2_B.tr.W},
+   {id:'e2_why',nm:'Why…? Because…',em:'❓',color:'#7C3AED',learn:E2_LEARN_WHY,test:E2_B.why.T,write:E2_B.why.W},
+   {id:'e2_read',nm:'Reading: animal fact files',em:'📖',color:'#CA8A04',learn:E2_LEARN_READ,texts:E2_TEXTS},
+   {id:'e2_reto',nm:'Retos y curiosidades',em:'🏆',color:'#DB2777',learn:E2_LEARN_RETO,test:E2_B.reto.T,write:E2_B.reto.W,nosim:1},
+  ]
+};
+// cada pregunta mc necesita una clave única para el seguimiento de fallos
+ENG2.modules.forEach(m=>{if(m.texts)return;[...m.test,...m.write].forEach(q=>{if(q.t==='mc'&&!q._u)q._u=q.ans;});});
+
+/* ---------- curiosidades («¿Sabías que…?») y chistes ---------- */
+const e2QsOf=m=>m.texts?m.texts.flatMap(t=>[...t.test,...t.write]):[...m.test,...m.write];
+const e2txtOf=q=>q.q+' '+(Array.isArray(q.ans)?q.ans.join(' '):q.ans);
+function e2Attach(mod,re,field,text,max){
+  const m=ENG2.modules.find(x=>x.id===mod);
+  if(!m)throw new Error('módulo desconocido '+mod);
+  const free=e2QsOf(m).filter(q=>!q[field]&&re.test(e2txtOf(q)));
+  if(!free.length)throw new Error(`«${field}» sin pregunta donde colocarse: ${mod} ${re}`);
+  const tests=free.filter(q=>q.t!=='tx'),writes=free.filter(q=>q.t==='tx'),take=[];
+  const step=(a,n)=>{if(!a.length||n<=0)return;const st=Math.max(1,Math.floor(a.length/n));for(let i=0;i<a.length&&take.length<max&&n>0;i+=st,n--)take.push(a[i]);};
+  step(tests,Math.ceil(max/2));step(writes,max-take.length);
+  step(tests.filter(q=>!take.includes(q)),max-take.length);
+  take.forEach(q=>q[field]=text);
+}
+const E2_FACTS=[
+ ['e2_ani',/butterfly|mariposa/i,'Las mariposas saborean con las patas: tienen sensores del gusto en los pies. ¡Y antes de ser mariposa fueron orugas!',3],
+ ['e2_ani',/kangaroo|canguro/i,'Un bebé canguro, el «joey», mide unos 2 cm al nacer: ¡como una alubia! Después pasa muchos meses en la bolsa de mamá.',3],
+ ['e2_ani',/\bowl\b|búho/i,'Los búhos no pueden mover los ojos, pero giran la cabeza unos 270° (casi tres cuartos de vuelta).',3],
+ ['e2_ani',/penguin|pingüino/i,'Los pingüinos son aves que no vuelan: usan las alas como remos para nadar.',3],
+ ['e2_ani',/ostrich|avestruz/i,'El avestruz es el ave más grande del mundo y también la que corre más rápido: ¡hasta unos 70 km/h!',3],
+ ['e2_ani',/giraffe|jirafa/i,'La jirafa es el animal terrestre más alto y su cuello tiene solo 7 huesos, ¡como el nuestro! Los suyos son enormes.',3],
+ ['e2_ani',/elephant|elefante/i,'El elefante es el animal terrestre más grande. Usa la trompa como mano, como pajita… ¡y hasta como esnórquel para nadar!',3],
+ ['e2_ani',/spider|araña/i,'Las arañas no son insectos: tienen 8 patas y los insectos tienen 6.',3],
+ ['e2_ani',/\bbee\b|abeja/i,'Una abeja obrera fabrica, en toda su vida, solo 1/12 de cucharadita de miel. ¡Un tarro de miel es un trabajo de equipo!',3],
+ ['e2_ani',/frog|rana/i,'Las ranas absorben el agua por la piel: no necesitan beber como nosotros.',3],
+ ['e2_ani',/snake|serpiente/i,'Las serpientes «huelen» con la lengua: la sacan para captar olores del aire.',3],
+ ['e2_ani',/crocodile|cocodrilo/i,'Los cocodrilos no pueden sacar la lengua: la tienen pegada al paladar.',3],
+ ['e2_ani',/lizard|lagarto/i,'Algunos lagartos pueden soltar la cola si un enemigo los atrapa… ¡y les vuelve a crecer!',3],
+ ['e2_ani',/tiger|tigre/i,'No hay dos tigres con las mismas rayas: son como las huellas dactilares. ¡Hasta la piel bajo el pelo tiene rayas!',3],
+ ['e2_ani',/zebra|cebra/i,'Cada cebra tiene un dibujo de rayas único.',2],
+ ['e2_ani',/parrot|loro/i,'Algunos loros aprenden a imitar palabras humanas.',2],
+ ['e2_ani',/\bcat\b|gato/i,'Un gato duerme entre 12 y 16 horas al día.',2],
+ ['e2_ani',/\bduck\b|pato\b/i,'Las plumas de los patos son impermeables: el agua resbala por ellas.',2],
+ ['e2_ani',/\bgoat\b|cabra/i,'Las cabras tienen las pupilas rectangulares (en horizontal).',2],
+ ['e2_ani',/rabbit|conejo/i,'Los dientes de los conejos nunca dejan de crecer.',2],
+ ['e2_ani',/jaguar/i,'A diferencia de la mayoría de los gatos, al jaguar le encanta el agua y es un gran nadador.',2],
+ ['e2_ani',/polar bear|oso polar/i,'Los osos polares tienen la piel negra bajo el pelaje blanco.',3],
+ ['e2_ani',/monkey|\bmono\b/i,'Algunos monos de la selva americana usan la cola como una quinta mano para agarrarse a las ramas.',2],
+ ['e2_hab',/hive|colmena/i,'En una colmena pueden vivir decenas de miles de abejas.',3],
+ ['e2_hab',/\bweb\b|telara/i,'La seda de las telarañas, a igual grosor, es más resistente que el acero.',3],
+ ['e2_hab',/\bice\b|hielo/i,'El hielo flota en el agua porque pesa menos que el agua líquida.',3],
+ ['e2_hab',/desert|desierto/i,'El Sahara es el mayor desierto cálido del mundo: ¡casi tan grande como Estados Unidos!',3],
+ ['e2_hab',/island|isla\b/i,'Groenlandia es la isla más grande del mundo (sin contar los continentes).',3],
+ ['e2_hab',/underground|bajo tierra/i,'Las madrigueras de los conejos se llaman «warrens» en inglés: ¡pueden tener muchos túneles y habitaciones!',3],
+ ['e2_hab',/wetlands|humedales/i,'Los humedales son como esponjas gigantes: guardan agua y ayudan a evitar inundaciones.',3],
+ ['e2_hab',/\bnest\b|nido/i,'Los pájaros tejedores construyen sus nidos tejiendo hierba y ramitas, como si fueran cestas.',3],
+ ['e2_hab',/\bmud\b|barro/i,'Los elefantes se dan baños de barro para protegerse del sol y de los bichos.',3],
+ ['e2_hab',/grasslands|praderas/i,'En las praderas de África, más de un millón de ñus viajan junto a muchas cebras buscando hierba fresca.',3],
+ ['e2_hab',/\bsnow\b|nieve/i,'Los copos de nieve son cristales con seis lados o puntas.',3],
+ ['e2_hab',/rainforest|selva/i,'Las selvas tropicales son el hogar de millones de especies de plantas y animales.',3],
+ ['e2_hab',/\bcave\b|cueva/i,'Los murciélagos duermen en cuevas, colgados boca abajo.',3],
+ ['e2_hab',/\bforest\b|bosque/i,'Un solo roble grande puede dar casa a cientos de especies de insectos y otros animales.',3],
+ ['e2_comp',/sunflower|girasol/i,'Los girasoles jóvenes giran durante el día siguiendo al sol.',2],
+ ['e2_comp',/seahorse|caballito/i,'En los caballitos de mar, ¡el papá es quien lleva los huevos en una bolsa de su barriga!',3],
+ ['e2_comp',/jellyfish|medusa/i,'Una medusa no es un pez: es agua en un 95 % y no tiene ni huesos ni cerebro.',3],
+ ['e2_comp',/starfish|estrella de mar/i,'Las estrellas de mar no son peces: ¡no tienen ni cerebro ni sangre!',3],
+ ['e2_comp',/dragonfly|libélula/i,'Las libélulas ya volaban por la Tierra antes de que existieran los dinosaurios.',3],
+ ['e2_comp',/ladybird|mariquita/i,'Las manchas de la mariquita avisan a otros animales: «¡no me comas, que sé mal!».',3],
+ ['e2_comp',/goldfish|pez de colores/i,'Un pez de colores bien cuidado puede vivir más de 10 años.',2],
+ ['e2_comp',/grasshopper|saltamontes/i,'Un saltamontes puede saltar unas 20 veces la longitud de su cuerpo.',2],
+ ['e2_comp',/honeybee|abeja de la miel/i,'La abeja de la miel baila para contar a sus compañeras dónde hay flores.',2],
+ ['e2_comp',/popcorn|palomitas/i,'Las palomitas explotan porque el agua que hay dentro del grano se convierte en vapor.',2],
+ ['e2_comp',/rainbow|arcoíris/i,'Un arcoíris aparece cuando la luz del sol atraviesa las gotas de lluvia.',2],
+ ['e2_comp',/What is a compound word/i,'En español también hay palabras compuestas: paraguas (para + aguas) y abrelatas (abre + latas). En alemán, «Handschuh» (mano + zapato) ¡es el guante!',1],
+ ['e2_comp',/butterfly|mariposa/i,'Las mariposas saborean con las patas.',2],
+ ['e2_tr',/pouch|bolsa/i,'Solo las hembras de canguro tienen bolsa. Los koalas y los wombats también tienen: ¡son marsupiales!',4],
+ ['e2_tr',/\bfur\b|pelaje/i,'La nutria marina tiene el pelaje más espeso de todos los animales.',4],
+ ['e2_tr',/\bwings\b|alas/i,'Las abejas y las mariposas tienen cuatro alas (dos pares), aunque a veces parecen dos.',4],
+ ['e2_tr',/horns|cuernos/i,'Los cuernos de las cabras no se caen: ¡crecen toda la vida!',4],
+ ['e2_tr',/paws|patas/i,'Los gatos caminan sobre las almohadillas de sus patas y esconden las garras para que no se desafilen.',4],
+ ['e2_tr',/penguin/i,'Los pingüinos tienen alas, pero las usan para nadar.',1],
+ ['e2_why',/kangaroo/i,'Un bebé canguro pasa entre 6 y 11 meses en la bolsa de su mamá, según la especie.',3],
+ ['e2_why',/polar bear/i,'Los osos polares nadan muy bien: pueden nadar durante horas y muchos kilómetros.',3],
+ ['e2_why',/giraffe/i,'La jirafa tiene solo 7 huesos en el cuello, ¡igual que tú! La diferencia: los suyos son enormes.',3],
+ ['e2_why',/\bowl\b/i,'Los búhos vuelan casi sin hacer ruido gracias a unas plumas especiales muy suaves.',3],
+ ['e2_why',/spider/i,'Muchas arañas de tela redonda se comen la tela vieja y tejen una nueva cada día.',3],
+ ['e2_why',/tiger/i,'Las rayas del tigre también están en su piel: ¡si lo afeitaras, seguiría con rayas!',3],
+ ['e2_why',/ostrich/i,'Un huevo de avestruz es el más grande de todas las aves: ¡equivale a más de 20 huevos de gallina!',3],
+ ['e2_why',/elephant/i,'Un elefante usa la trompa como esnórquel cuando nada.',3],
+ ['e2_why',/parrot/i,'Los loros usan el pico como una tercera pata para trepar.',2],
+ ['e2_why',/penguin/i,'Los pingüinos emperador pueden aguantar más de 20 minutos buceando.',3],
+ ['e2_why',/\bbees?\b/i,'Una colmena puede tener decenas de miles de abejas… ¡y solo una reina!',3],
+ ['e2_why',/frog/i,'Muchas ranas saltan varias veces la longitud de su cuerpo.',2],
+ ['e2_why',/rabbit/i,'Los conejos pueden dormir con los ojos abiertos.',2],
+ ['e2_why',/lizard/i,'Muchos lagartos del desierto toman el sol por la mañana para entrar en calor.',2],
+ ['e2_why',/\bcat\b/i,'Los gatos pueden saltar hasta unas seis veces la longitud de su cuerpo.',2],
+ ['e2_read',/joey|Kiki/i,'Un joey recién nacido mide unos 2 cm y trepa él solito hasta la bolsa de su mamá.',2],
+ ['e2_read',/penguin|Antarctica|Arctic/i,'La Antártida es el continente más frío del mundo, y allí no viven osos polares: ¡viven en el Ártico!',2],
+ ['e2_read',/spider/i,'La mayoría de las arañas tiene 8 ojos.',2],
+ ['e2_read',/\bbee|bees\b/i,'Las abejas se comunican bailando.',2],
+ ['e2_read',/ostrich/i,'Un avestruz puede correr a unos 70 km/h: ¡más que un coche en ciudad!',2],
+ ['e2_reto',/spider/i,'Hay más de 50 000 especies de arañas en el mundo.',2],
+ ['e2_reto',/\bbee\b/i,'Las abejas ven el azul, el amarillo y hasta la luz ultravioleta, pero no ven el rojo.',2],
+ ['e2_reto',/giraffe/i,'La lengua de una jirafa mide más de 40 cm y es oscura: se cree que así no se quema con el sol.',2],
+ ['e2_reto',/kangaroo/i,'A los canguros les cuesta mucho ir marcha atrás.',2],
+ ['e2_reto',/snake/i,'Las serpientes no tienen párpados: duermen con los ojos abiertos.',2],
+ ['e2_reto',/butterfly/i,'Una mariposa monarca puede viajar más de 4 000 km al migrar.',2],
+ ['e2_reto',/\bowl\b/i,'Un grupo de búhos se llama «parliament» (parlamento) en inglés.',2],
+ ['e2_reto',/zebra/i,'Un grupo de cebras se llama «dazzle» (deslumbramiento) en inglés.',2],
+];
+const E2_JOKESX=[
+ ['e2_ani',/snake|serpiente/i,'What do you call a snake that is good at maths? An adder! (adder = víbora, y también «el que suma»)',2],
+ ['e2_hab',/hive|colmena/i,'Why do bees have sticky hair? Because they use honeycombs! (honeycomb = panal; comb = peine)',2],
+ ['e2_comp',/elephant/i,'What do you call an elephant that doesn’t matter? An irrelephant! (irrelevant = sin importancia)',1],
+ ['e2_tr',/\bcat\b|paws|patas/i,'Why don’t cats play poker in the jungle? Too many cheetahs! (cheetah = guepardo; cheater = tramposo)',2],
+ ['e2_why',/giraffe/i,'Why do giraffes have such long necks? Because their feet smell! (¡qué mala excusa!)',2],
+ ['e2_read',/\bbee|bees\b/i,'Why did the bee go to the doctor? Because it had hives! (hives = ronchas… ¡y también colmenas!)',2],
+];
+E2_FACTS.forEach(([m,re,t,n])=>e2Attach(m,re,'fact',t,n));
+E2_JOKESX.forEach(([m,re,t,n])=>e2Attach(m,re,'joke','😄 '+t.replace(/^😄 /,''),n));
+// cuadro «¿Sabías que…?» en la página de repaso de cada módulo
+(()=>{
+  const FUNJ={e2_ani:'What do you call a snake that is good at maths? An adder! (adder = víbora, y también «el que suma»)',e2_hab:'Why do bees have sticky hair? Because they use honeycombs! (honeycomb = panal; comb = peine)',e2_comp:'What do you call an elephant that doesn’t matter? An irrelephant! (irrelevant = sin importancia)',e2_tr:'Why don’t cats play poker in the jungle? Too many cheetahs! (cheetah = guepardo; cheater = tramposo)',e2_why:'Why do giraffes have such long necks? Because their feet smell! (¡qué mala excusa!)',e2_read:'Why did the bee go to the doctor? Because it had hives! (hives = ronchas… ¡y también colmenas!)'};
+  ENG2.modules.forEach(m=>{
+    if(!FUNJ[m.id])return;
+    const f=[...new Set(E2_FACTS.filter(x=>x[0]===m.id).map(x=>x[2]))].slice(0,3);
+    if(f.length) m.learn+=`<div class="fun"><b class="t">🤓 ¿Sabías que…?</b>${f.map(x=>'• '+x).join('<br>')}<br>😄 <i>${FUNJ[m.id]}</i></div>`;
+  });
+})();
+
 /* ═══════════ CALENDARIO (del Excel «SC – Calendario Cycle Test 2026-2027») ═══════════ */
 const SUBJ={Lengua:{em:'📚',col:'#7C3AED'},'Inglés':{em:'🇬🇧',col:'#DC2626'},'Matemáticas':{em:'🔢',col:'#0EA5E9'},Science:{em:'🔬',col:'#16A34A'},Sociales:{em:'🌍',col:'#CA8A04'}};
 const CAL=[
@@ -5579,7 +6359,7 @@ const CAL=[
  {d:'2026-10-27',s:'Science',n:'1º CT',pack:'sci1',topics:'Unit 1: Scientific method steps · Unit 2: the 3 vital functions (nutrition, interaction, reproduction), animals and plants, vertebrates and invertebrates, the 5 vertebrate groups, and animal characteristics (how they are born, what they eat, habitat, how they move, what they look like)'},
  {d:'2026-11-04',s:'Sociales',n:'1º CT',note:'Se hará el miércoles 4',pack:'soc1',topics:'Tema 1: rotación y traslación (día/noche, estaciones) · globo terráqueo y líneas imaginarias · globo y planisferio · continentes y océanos · elementos del mapa · Comunidades Autónomas y sus capitales · tipos de mapas · Tema 2: paisaje natural y artificial · de interior y de costa · relieve costero (cabos, golfos, penínsulas, bahías, islas y archipiélagos)'},
  {d:'2026-11-11',s:'Lengua',n:'2º CT',note:'Se hará el miércoles 11',pack:'len2',topics:'Comunicación oral: exposiciones (presentar un libro, contar un viaje), voz, mirada, postura, gestos, turnos de palabra y escucha activa · Ortografía: sonidos K, Z, G suave, J y R fuerte · Esquemas: describir un personaje, escribir una invitación y una biografía · Vocabulario: sinónimos y antónimos, palabras polisémicas, familias de palabras, individuales y colectivos · Gramática: oraciones y palabras, sonidos y letras, la sílaba, el sustantivo (género y número) · Comprensión lectora: narrativos, descriptivos, informativos e instructivos'},
- {d:'2026-11-17',s:'Inglés',n:'2º CT'},
+ {d:'2026-11-17',s:'Inglés',n:'2º CT',note:'Martes 17',pack:'eng2',topics:'Animals: butterfly, cat, duck, goat, kangaroo, monkey, parrot, penguin, polar bear, rabbit, elephant, zebra, tiger, jaguar, crocodile, owl, ostrich, bee, giraffe, frog, spider, snake, lizard · Animal habitats (Vocabulary 1): a hive, a web, ice, a forest, a desert, an island, underground, wetlands, a nest, mud, grasslands, snow, a rainforest, a cave · Strategy: compound words · Animal traits (Vocabulary 2): pouch, fur, wings, horns, paws · Grammar 1 (cause and effect): Why…? ___ because ___. · Strategy: focus on animal adaptations'},
  {d:'2026-11-24',s:'Matemáticas',n:'Evaluación 1ª',ev:1},
  {d:'2026-11-25',s:'Science',n:'Evaluación 1ª',ev:1},
  {d:'2026-11-27',s:'Sociales',n:'Evaluación 1ª',ev:1},
@@ -5610,7 +6390,7 @@ const CAL=[
  {d:'2027-05-31',s:'Inglés',n:'Evaluación 3ª',ev:3},
  {d:'2027-06-01',s:'Matemáticas',n:'Evaluación 3ª',ev:3},
 ];
-const PACKS={len1:LEN1,len2:LEN2,eng1:ENG1,mat1:MAT1,sci1:SCI1,soc1:SOC1};
+const PACKS={len1:LEN1,len2:LEN2,eng1:ENG1,eng2:ENG2,mat1:MAT1,sci1:SCI1,soc1:SOC1};
 const allMods=()=>Object.values(PACKS).flatMap(p=>p.modules);
 const modOf=id=>allMods().find(m=>m.id===id);
 const packOfMod=id=>Object.values(PACKS).find(p=>p.modules.some(m=>m.id===id));
@@ -5720,7 +6500,9 @@ function prepQ(q){q._k=qKey(q);if(q.t==='mc'){q._o=shuffle(q.opts);}if(q.t==='ch
 function pickWeighted(items,weak,n){
   const w=items.filter(q=>(weak[qKey(q)]||0)>0), r=items.filter(q=>!((weak[qKey(q)]||0)>0));
   const nW=Math.min(w.length,Math.ceil(n*.4));
-  return shuffle([...shuffle(w).slice(0,nW),...shuffle(r).slice(0,n-nW)]).slice(0,n);
+  const pick=[...shuffle(w).slice(0,nW),...shuffle(r).slice(0,n-nW)];
+  if(pick.length<n)pick.push(...shuffle(w).filter(q=>!pick.includes(q)).slice(0,n-pick.length)); // si casi todo está «flojo», completa con falladas
+  return shuffle(pick).slice(0,n);
 }
 function buildSession(kid,pack,mod,mode,n){
   n=n||10;
@@ -5856,7 +6638,7 @@ function getMission(kid,pack,testDate){
 if(typeof module!=='undefined') module.exports={viewTest,isOpen,opensOnDate,checkTx,genAlphaWords,buildSession,buildSimulacro};
 
 /* ═══════════ ESTADO Y ALMACENAMIENTO ═══════════ */
-const APP_VERSION='2026-11-10-a';
+const APP_VERSION='2026-11-15-a';
 const LS_KEY='ct_v1';
 const DEF_SHOP=[
  {id:'r1',em:'🍦',nm:'Un helado',cost:150},
