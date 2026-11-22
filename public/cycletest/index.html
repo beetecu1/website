@@ -7003,6 +7003,117 @@ const EV_LEARN_SIM=`<h3>Simetría 🦋</h3>
 <p>🔤 <b>Letras con eje vertical:</b> A, H, I, M, O, T, U, V, W, X, Y. Sin ningún eje: F, G, J, L, P, R, S, Z…</p>
 <div class="fun"><b class="t">🤓 ¿Sabías que…?</b>Las mariposas, las hojas y los copos de nieve son simétricos. ¡La naturaleza adora los espejos!</div>`;
 
+/* ───────────── DESCOMPOSICIÓN DE NÚMEROS (módulo pedido aparte) ─────────────
+   Usa su propio generador con semilla para no alterar el azar de los demás módulos. */
+const EVD_R=(()=>{let a=0xDEC0DE5;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};})();
+const evdR=n=>Math.floor(EVD_R()*n);
+const evdShuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=evdR(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const evdP=n=>[Math.floor(n/100),Math.floor(n/10)%10,n%10];
+const evdJ=a=>a.filter(v=>v>0).join(' + ');
+const evdStd=n=>{const [h,t,u]=evdP(n);return evdJ([h*100,t*10,u]);};
+const evdFull=n=>{const [h,t,u]=evdP(n);return `${h*100} + ${t*10} + ${u}`;};
+function evdWrongs(n){ // descomposiciones mal hechas (su suma nunca es n)
+  const [h,t,u]=evdP(n);
+  const cand=[[h,t,u],[h*100,t,u],[h*10,t*10,u],[h*100,t*10,u*10],[h*100,t*100,u],[h*100,u*10,t],[t*100,h*10,u],[h*100,(t+1)*10,u],[h*100,t*10,u+10],[h*10,t,u],[h*100,t*10+u]];
+  const out=[];
+  cand.forEach(c=>{const s=c.reduce((a,b)=>a+b,0),x=evdJ(c);if(s!==n&&!out.includes(x))out.push(x);});
+  return out;
+}
+const EV_LEARN_DEC=`<h3>Descomposición de números ✂️</h3>
+<p>🧱 <b>Descomponer</b> un número es partirlo según el valor de cada cifra. <b>C</b> = centenas (valen 100), <b>D</b> = decenas (valen 10) y <b>U</b> = unidades (valen 1).</p>
+<p><b>347 = 300 + 40 + 7</b>, o lo que es lo mismo: 3 C, 4 D y 7 U.</p>
+<p>🕳️ <b>¡Ojo con el cero!</b> El cero no vale nada, así que no hace falta escribirlo:<br>805 = 800 + 5 (no hay decenas) · 320 = 300 + 20 (no hay unidades) · 7 C + 0 D + 2 U = 702</p>
+<p>🔀 Un número se puede partir de <b>muchas maneras</b>. Todas tienen que sumar lo mismo:<br>452 = 400 + 52 = 450 + 2 = 300 + 152</p>
+<p>🎯 <b>Completar a 100 o a 1.000</b> (¿cuánto le falta?):<br>100 = 65 + <b>35</b> · 1.000 = 700 + <b>300</b></p>
+<p>🧠 <b>Cálculo mental con descomposición</b>:<br>47 + 38 → 47 + 30 = 77 → 77 + 8 = <b>85</b><br>93 − 48 → 93 − 40 = 53 → 53 − 8 = <b>45</b></p>
+<p>🔎 <b>Truco</b>: para saber cuánto vale una cifra, mira en qué lugar está. En 582 el 8 está en las decenas: vale <b>80</b>.</p>
+<div class="fun"><b class="t">🤓 ¿Sabías que…?</b>La palabra «dígito» viene del latín «digitus», que significa «dedo»: ¡las primeras cuentas se hacían con los dedos!</div>`;
+
+function evBuildDec(){
+  const T=[],W=[];
+  const fm=n=>fmtN(n);
+  // 1. ¿cuál es la descomposición de…? (con y sin ceros)
+  [347,582,264,618,735,429,853,196,805,320,702,450,908].forEach(n=>{
+    const w=evdShuf(evdWrongs(n)).slice(0,3);
+    T.push(mcE(`¿Cuál es la descomposición del número ${n}?`,evdStd(n),w,`${n} = ${evdStd(n)}`+(String(n).includes('0')?'. El 0 no vale nada: no hace falta escribirlo.':''),{chk:{k:'dec',n,ans:evdStd(n)}}));
+  });
+  // 2. de la suma al número
+  [653,472,918,205,730,361].forEach(n=>{
+    const [h,t,u]=evdP(n);
+    T.push(evMc(`¿Qué número es ${evdStd(n)}?`,n,[h*100+u*10+t,t*100+h*10+u,u*100+t*10+h,h*100+t+u],`${evdStd(n)} = ${n}`,{chk:{k:'decN',f:evdStd(n),ans:n}}));
+  });
+  [[4,7,2],[8,0,6],[2,9,5],[6,3,0],[9,1,4]].forEach(([h,t,u])=>{
+    const n=h*100+t*10+u;
+    T.push(evMc(`¿Qué número es ${h} C + ${t} D + ${u} U?`,n,[h*100+u*10+t,t*100+h*10+u,u*100+t*10+h,h*10+t*10+u],`${h} C = ${h*100}, ${t} D = ${t*10} y ${u} U = ${u}: ${n}.`,{chk:{k:'cduAbbr',h,t,u,ans:n}}));
+  });
+  // 3. completar la descomposición
+  [[347,'h'],[582,'h'],[264,'u'],[618,'u'],[735,'t'],[429,'t']].forEach(([n,pos])=>{
+    const [h,t,u]=evdP(n);
+    const q=pos==='h'?`Completa: ${n} = ___ + ${t*10} + ${u}`:pos==='u'?`Completa: ${n} = ${h*100} + ${t*10} + ___`:`Completa: ${n} = ${h*100} + ___ + ${u}`;
+    const ans=pos==='h'?h*100:pos==='t'?t*10:u;
+    const c=pos==='h'?[h,h*10,(h+1)*100]:pos==='t'?[t,t*100,(t+1)*10]:[u*10,u*100,u+1];
+    T.push(evMc(q,ans,c,`${n} = ${h*100} + ${t*10} + ${u}`,{chk:{k:'decFill',n,pos,ans}}));
+  });
+  // 4. una descomposición FALSA entre tres verdaderas
+  [452,376,623,809,534].forEach(n=>{
+    const [h,t,u]=evdP(n);
+    const splits=[[h*100,n-h*100],[h*100+t*10,u],[(h-1)*100,n-(h-1)*100],[n-30,30],[n-100,100],[n-5,5],[n-50,50]];
+    const tr=[];splits.forEach(([a,b])=>{const x=`${a} + ${b}`;if(a>0&&b>0&&!tr.includes(x))tr.push(x);});
+    const bad=`${h*100} + ${n-h*100+10}`;
+    T.push(mcE(`Una de estas descomposiciones del ${n} es FALSA. ¿Cuál?`,bad,tr.slice(0,3),`${bad} suma ${n+10}, no ${n}. Las otras sí suman ${n}.`,{chk:{k:'decFalse',n,ans:bad}}));
+  });
+  // 5. mayor de dos descomposiciones
+  [[725,752],[408,480],[361,316],[590,509]].forEach(([a,b])=>{
+    const big=Math.max(a,b),small=Math.min(a,b);
+    T.push(mcE(`¿Cuál es MAYOR?   ${evdStd(a)}   o   ${evdStd(b)}`,evdStd(big),[evdStd(small),'Son iguales','No se puede saber'],`${evdStd(a)} = ${a} y ${evdStd(b)} = ${b}. Mayor: ${big}.`,{chk:{k:'decBig',a,b,ans:evdStd(big)}}));
+  });
+  // 6. completar a 100 y a 1.000
+  [65,30,85,45,72,18].forEach(a=>T.push(evMc(`Completa: 100 = ${a} + ___`,100-a,[a,100-a+10,100-a-10,200-a],`${a} + ${100-a} = 100`,{chk:{k:'compl',total:100,a,ans:100-a}})));
+  [700,250,400,850,600].forEach(a=>T.push(evMc(`Completa: ${fm(1000)} = ${a} + ___`,1000-a,[a,1000-a+100,1000-a-100,1000-a+10],`${a} + ${1000-a} = ${fm(1000)}`,{chk:{k:'compl',total:1000,a,ans:1000-a}})));
+  // 7. cálculo mental por partes (dos cifras)
+  [[47,38],[63,29],[56,27],[84,35],[38,45],[72,19]].forEach(([a,b])=>{
+    const bt=Math.floor(b/10)*10,bu=b%10;
+    T.push(evMc(`Sumamos ${a} + ${b} por partes. Primero ${a} + ${bt} = ${a+bt}. ¿Cuánto es ${a+bt} + ${bu}?`,a+b,[a+bt+bu+10,a+bt+bu-10,a+bt,a+b+bu],`${a} + ${bt} = ${a+bt} y ${a+bt} + ${bu} = ${a+b}.`,{chk:{k:'decAdd',a,b,ans:a+b}}));
+  });
+  [[93,48],[75,26],[82,37],[64,29]].forEach(([a,b])=>{
+    const bt=Math.floor(b/10)*10,bu=b%10;
+    T.push(evMc(`Restamos ${a} − ${b} por partes. Primero ${a} − ${bt} = ${a-bt}. ¿Cuánto es ${a-bt} − ${bu}?`,a-b,[a-b+10,a-b-10,a-bt,a-b+bu],`${a} − ${bt} = ${a-bt} y ${a-bt} − ${bu} = ${a-b}.`,{chk:{k:'decSub',a,b,ans:a-b}}));
+  });
+  // 8. cambia una cifra
+  [[629,'decenas',5],[384,'centenas',7],[517,'unidades',2],[740,'decenas',9]].forEach(([n,place,val])=>{
+    const [h,t,u]=evdP(n);const ans=place==='centenas'?val*100+t*10+u:place==='decenas'?h*100+val*10+u:h*100+t*10+val;
+    T.push(evMc(`Tengo el número ${n}. Cambio la cifra de las ${place} por un ${val}. ¿Qué número me queda?`,ans,[n,ans+10,ans-10,ans+100],`${n} se convierte en ${ans}: ${evdStd(ans)}.`,{chk:{k:'decSwap',n,place,val,ans}}));
+  });
+  evSprinkle(T,['La palabra «dígito» viene del latín «digitus»: «dedo». ¡Las primeras cuentas se hacían con los dedos!','Los números romanos no tienen valor posicional, por eso eran tan difíciles para sumar y restar.','Descomponer números es el truco de los campeones de cálculo mental: parten los números en trozos fáciles.'],11,4,'fact');
+  // ───── escribir
+  [764,508,391,620,945,107].forEach(n=>W.push(txn(`Escribe el número: ${evdStd(n)}`,n,{chk:{k:'decN',f:evdStd(n),ans:n}})));
+  [482,759,136,905,370,248].forEach(n=>{
+    const ans=[evdStd(n)];if(evdFull(n)!==evdStd(n))ans.push(evdFull(n));
+    W.push(tx(`✍️ Descompón el ${n} en centenas, decenas y unidades. Escríbelo como una suma (por ejemplo: 100 + 20 + 3).`,ans,'nums',{expl:`${n} = ${evdStd(n)}`,chk:{k:'dec',n,ans:evdStd(n)}}));
+  });
+  [[418,'h'],[653,'u'],[792,'t'],[561,'h'],[836,'t']].forEach(([n,pos])=>{
+    const [h,t,u]=evdP(n);
+    const q=pos==='h'?`Completa: ${n} = ___ + ${t*10} + ${u}`:pos==='u'?`Completa: ${n} = ${h*100} + ${t*10} + ___`:`Completa: ${n} = ${h*100} + ___ + ${u}`;
+    W.push(txn(q,pos==='h'?h*100:pos==='t'?t*10:u,{chk:{k:'decFill',n,pos,ans:pos==='h'?h*100:pos==='t'?t*10:u}}));
+  });
+  [[582,8],[347,3],[925,2],[614,6]].forEach(([n,d])=>{
+    const s=String(n),pos=s.indexOf(String(d)),v=d*Math.pow(10,2-pos);
+    W.push(txn(`En el número ${n}, ¿cuánto vale la cifra ${d}?`,v,{chk:{k:'placeVal',n,d,ans:v},hint:'Mira en qué lugar está: unidades, decenas o centenas.'}));
+  });
+  [[3,0,6],[9,5,0],[4,0,0]].forEach(([h,t,u])=>W.push(txn(`Escribe el número: ${h} centenas, ${t} decenas y ${u} unidades`,h*100+t*10+u,{chk:{k:'cduText',h,t,u,ans:h*100+t*10+u}})));
+  [35,60,18,92].forEach(a=>W.push(txn(`Completa: 100 = ${a} + ___`,100-a,{chk:{k:'compl',total:100,a,ans:100-a}})));
+  [450,125,900].forEach(a=>W.push(txn(`Completa: ${fm(1000)} = ${a} + ___`,1000-a,{chk:{k:'compl',total:1000,a,ans:1000-a}})));
+  [[36,27],[58,35],[44,38],[67,16]].forEach(([a,b])=>{
+    const bt=Math.floor(b/10)*10,bu=b%10;
+    W.push(txn(`Calcula por partes: ${a} + ${bt} + ${bu} = ___`,a+b,{chk:{k:'decChain',f:[a,bt,bu],o:'+',ans:a+b},hint:'Suma primero las decenas y luego las unidades.'}));
+  });
+  [[85,27],[92,38],[73,45]].forEach(([a,b])=>{
+    const bt=Math.floor(b/10)*10,bu=b%10;
+    W.push(txn(`Calcula por partes: ${a} − ${bt} − ${bu} = ___`,a-b,{chk:{k:'decChain',f:[a,bt,bu],o:'−',ans:a-b},hint:'Resta primero las decenas y luego las unidades.'}));
+  });
+  return {T:uniqQ(T),W:uniqQ(W)};
+}
+
 /* ═══════════════════════════════════════════════
    CONTENIDO — 1ª EVALUACIÓN de MATEMÁTICAS · parte 3: longitud, problemas, lógica, juegos y pack
 ═══════════════════════════════════════════════ */
@@ -7307,6 +7418,10 @@ const EVMAT_GAMES=[
     pool:()=>{const out=[];for(const t of EV_TABS)for(let k=2;k<=9;k++)out.push([`${t} × ${k}`,String(t*k)]);return out;}},
   {id:'em_desc',type:'pairs',nm:'Une la descomposición',em:'🧩',color:'#0EA5E9',desc:'Une cada descomposición con su número.',n:6,how:'Toca la descomposición de la izquierda y luego el número de la derecha.',
     pool:()=>{const out=[];for(let i=0;i<30;i++){const n=evRtB(101,999);if(n%10===0||Math.floor(n/10)%10===0)continue;out.push([`${Math.floor(n/100)*100} + ${(Math.floor(n/10)%10)*10} + ${n%10}`,String(n)]);}return out;}},
+  {id:'em_cif',type:'sprint',nm:'¿Cuánto vale la cifra?',em:'🔎',color:'#0891B2',desc:'60 segundos: di cuánto vale la cifra que te pregunto.',secs:60,star:[8,14,20],unit:' ✓',qsize:26,
+    gen:()=>{for(;;){const h=evRtB(1,9),t=evRtB(1,9),u=evRtB(1,9);if(h===t||t===u||h===u)continue;const n=h*100+t*10+u,pos=evRt(3),d=[h,t,u][pos],ans=d*[100,10,1][pos];return {q:`En ${n}, ¿cuánto vale el ${d}?`,ans:String(ans),opts:[String(d),String(d*10),String(d*100)]};}}},
+  {id:'em_cdu',type:'memory',nm:'Memory: número y C D U',em:'🃏',color:'#EA580C',desc:'Une cada número con su descomposición en C, D y U.',n:6,
+    pool:()=>{const seen=new Set(),out=[];while(out.length<30){const n=evRtB(101,999);if(seen.has(n)||n%10===0||Math.floor(n/10)%10===0)continue;seen.add(n);out.push([String(n),`${Math.floor(n/100)} C · ${Math.floor(n/10)%10} D · ${n%10} U`]);}return out;}},
   {id:'em_par',type:'sort',nm:'Pares o impares',em:'⚖️',color:'#EC4899',desc:'Clasifica números de 3 cifras. ¡Mira la última cifra!',n:12,how:'¿Es par o impar?',
     cats:[{id:'par',nm:'Par',em:'👫',col:'#2563EB'},{id:'imp',nm:'Impar',em:'🧍',col:'#EA580C'}],
     items:()=>{const out=[];for(let i=0;i<24;i++){const n=evRtB(100,999);out.push({t:String(n),c:n%2?'imp':'par',x:`Acaba en ${n%10}: ${n%2?'impar':'par'}.`});}return out;}},
@@ -7323,7 +7438,7 @@ const EVMAT_GAMES=[
 
 /* ═════════════ PACK DE LA EVALUACIÓN ═════════════ */
 const EVMAT=(()=>{
-  const LL=evBuildLlev(),DE=evBuildDesc(),TB=evBuildTabs(),MU=evBuildMul(),VA=evBuildVal(),FI=evBuildFig(),VO=evBuildVoc(),SI=evBuildSim(),LO=evBuildLong(),PR=evBuildProb(),LG=evBuildLogic();
+  const LL=evBuildLlev(),DE=evBuildDesc(),TB=evBuildTabs(),MU=evBuildMul(),VA=evBuildVal(),FI=evBuildFig(),VO=evBuildVoc(),SI=evBuildSim(),LO=evBuildLong(),PR=evBuildProb(),LG=evBuildLogic(),DC=evBuildDec();
   const m1=(id,sec)=>Object.assign({},MAT1.modules.find(x=>x.id===id),{sec});
   const N=(id,nm,em,color,sec,learn,B)=>({id,nm,em,color,sec,isNew:true,learn,test:B.T,write:B.W});
   const S1='🧮 Cálculo',S2='🔢 Números',S3='📐 Geometría y medida',S4='🧠 Problemas y lógica';
@@ -7333,6 +7448,7 @@ const EVMAT=(()=>{
     modules:[
       N('e_llev','Sumas y restas con llevadas','➕','#EF4444',S1,EV_LEARN_LLEV,LL),
       N('e_desc','Sumar y restar por descomposición','🧩','#F97316',S1,EV_LEARN_DESC,DE),
+      N('e_dec','Descomposición de números','✂️','#0891B2',S1,EV_LEARN_DEC,DC),
       N('e_tab','Tablas del 2, 3, 4, 5, 8 y 10','✖️','#F59E0B',S1,EV_LEARN_TAB,TB),
       N('e_mul','Multiplicar 3 cifras × 1 cifra','🔢','#EAB308',S1,EV_LEARN_MUL,MU),
       m1('m_line',S1),
@@ -8618,6 +8734,621 @@ const EVSCI=(()=>{
 })();
 if(typeof module!=='undefined') module.exports.EVSCI=EVSCI;
 
+/* ═══════════════════════════════════════════════
+   CONTENIDO — 1ª EVALUACIÓN de LENGUA (martes 1 dic 2026) · parte 1
+   Reutiliza los módulos de los Cycle Test 1 y 2 y añade módulos de repaso mezclado:
+   «Detective de ortografía» (K, Z, G, J, R/RR y mayúscula) y «Taller de escritura»
+   (invitación, biografía y personaje). Las palabras salen de las listas de len2, que ya
+   se comprobaron contra el diccionario; cada pregunta lleva un «chk» oculto para validarla.
+═══════════════════════════════════════════════ */
+const evlCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const evlKey=s=>s.replace(/[¿¡«»"“”.,;:!?]/g,'').toLowerCase();
+
+/* todas las palabras de ortografía de len2 (una entrada por palabra) con sus variantes */
+const EVL_CFG=[
+  {ent:L2_K_ENT,sets:{c:'kc',qu:'kqu'}},
+  {ent:L2_Z_ENT,sets:{z:'z',c:'c','ción':'cion'}},
+  {ent:L2_G_ENT,sets:{g:'g',gue:'gue',gui:'gui','güe':'gue2','güi':'gui2'}},
+  {ent:L2_J_ENT,sets:{j:'j',ge:'ge',gi:'gi','gí':'gii'}},
+  {ent:L2_R_ENT,sets:{rr:'rr',r:'r'}}
+];
+const EVL_ENT=[],EVL_BY={};
+EVL_CFG.forEach(cf=>cf.ent.forEach(e=>{
+  const [w,gap,clue,sk]=e;
+  const set=Array.isArray(sk)?sk:L2_SETS[sk||cf.sets[gap]];
+  if(!set||set[0]!==gap)throw new Error('evl: juego de letras mal definido '+w);
+  const pos=w.indexOf(gap);if(pos<0)throw new Error('evl: hueco no está en '+w);
+  const mk=o=>w.slice(0,pos)+o+w.slice(pos+gap.length);
+  if(EVL_BY[w])return;
+  const o={w,gap,clue,set,vars:set.map(mk),shown:mk('___')};
+  EVL_BY[w]=o;EVL_ENT.push(o);
+}));
+
+/* ─────────── DETECTIVE DE ORTOGRAFÍA ─────────── */
+const EVL_LEARN_ORT=`<h3>Detective de ortografía 🕵️</h3>
+<p>Aquí mezclamos <b>todo lo que has aprendido</b>: los sonidos <b>K, Z, G suave, J y R fuerte</b> y las <b>mayúsculas</b>. Antes de contestar, hazte las preguntas del detective:</p>
+<p>🔑 <b>K</b>: ca, co, cu → <b>C</b> · que, qui → <b>QU</b> · kilo, koala, kiwi → <b>K</b> (palabras de otros idiomas).<br>⚡ <b>Z</b>: za, zo, zu → <b>Z</b> · ce, ci → <b>C</b> · -ción → <b>C</b>. El plural de las palabras en Z cambia a <b>C</b>: luz → luces.<br>🦆 <b>G suave</b>: ga, go, gu → <b>G</b> · gue, gui → <b>GU</b> (la u no suena) · güe, güi → <b>diéresis</b> (la u suena).<br>🦒 <b>J</b>: ja, jo, ju → <b>J</b> · ge, gi → <b>G</b> (gente, gimnasio) · je, ji → se aprenden (jefe, jirafa).<br>🐕 <b>R</b>: al principio y tras n, l, s suena fuerte y se escribe <b>r</b> (rosa, honrado) · entre vocales, la fuerte se escribe <b>rr</b> (perro).</p>
+<p>🔠 <b>Mayúscula</b>: al empezar, después de un punto y en <b>nombres propios</b> (personas, mascotas, ciudades, países, ríos, colegios). <b>Minúscula</b>: días, meses y estaciones.</p>
+<p>👀 <b>Truco</b>: si dudas, escribe la palabra de las dos formas en un papel y mira cuál «te suena» bien. ¡Y revisa siempre al terminar!</p>`;
+
+const EVL_SPOT=[
+  'En el zoológico vimos una ~jirafa~ muy alta.','Mi hermano toca la ~guitarra~ todas las tardes.','La ~cebra~ tiene rayas negras y blancas.',
+  'Mañana me pondré la ~chaqueta~ nueva.','Mi tía vive en una ~ciudad~ muy grande.','Los ~gemelos~ se visten siempre igual.',
+  'Papá guardó el ~equipaje~ en el maletero.','Comimos ~arroz~ con pollo y ensalada.','En la ~pizarra~ hay una suma muy larga.',
+  'El ~cielo~ está lleno de nubes grises.','Mi tío trabaja en un ~colegio~ de mi barrio.','El avión va a ~aterrizar~ en pocos minutos.',
+  'Subimos a lo alto de la ~torre~ del castillo.','El ~ferrocarril~ llega a la estación a las cinco.','Mi hermana ha comprado un ~juguete~ para el perro.',
+  'En el parque hay un ~mosquito~ muy pesado.','Esta tarde voy a ~empezar~ los deberes antes de cenar.',
+  'Un ~pingüino~ nada muy rápido bajo el agua.','Han abierto un ~parque~ nuevo al lado de mi casa.','La ~hoguera~ iluminaba todo el campamento.',
+  'En la ~página~ siete hay un dibujo muy bonito.','Mi hermano se limpia los dientes con un ~cepillo~ nuevo.','Pedro lleva una ~raqueta~ en la mochila.',
+  'Hoy hemos aprendido una ~lección~ muy interesante.','Cuando juega al ~ajedrez~ siempre piensa mucho.','El ~conejo~ come zanahorias en su jaula.',
+  'El ~terremoto~ asustó a todos los vecinos.','La ~gente~ esperaba el tren en el andén.','Mi primo es ~pelirrojo~ y tiene muchas pecas.',
+  'Ayer vi a una ~cigarra~ cantando en el árbol.','Voy a leer el ~mensaje~ que me ha enviado Ana.'
+].filter(s=>{ // sólo las frases cuya palabra marcada tiene entrada
+  const m=s.match(/~([^~]+)~/);return m&&EVL_BY[m[1]];
+});
+
+function evlSpot(tpl){
+  const toks=tpl.split(' ');
+  const i=toks.findIndex(t=>t.includes('~'));
+  const m=toks[i].match(/^([¿¡«]?)~(.+?)~(\p{L}*)([.,;:!?»]*)$/u);
+  if(!m)throw new Error('evlSpot: '+tpl);
+  const [,pre,base,suf,post]=m;const e=EVL_BY[base];
+  let bad=e.vars[1]+suf,good=base+suf;
+  if(i===0){bad=evlCap(bad);good=evlCap(good);}
+  const toks2=toks.map(t=>t.replace(/~/g,''));
+  const clean=t=>t.replace(/[¿¡«».,;:!?]/g,'');
+  const sentBad=toks.map((t,j)=>j===i?pre+bad+post:t.replace(/~/g,'')).join(' ');
+  const sentGood=toks.map((t,j)=>j===i?pre+good+post:t.replace(/~/g,'')).join(' ');
+  const seen=new Set([evlKey(bad)]);
+  const others=[];
+  toks.forEach((t,j)=>{if(j===i)return;const c=clean(t.replace(/~/g,''));const k=c.toLowerCase();if(c.length>=3&&!seen.has(k)){seen.add(k);others.push(c);}});
+  if(others.length<3)throw new Error('evlSpot: pocas palabras en '+tpl);
+  const three=evShuf(others).slice(0,3);
+  return {
+    t:mcE('🕵️ ¿Qué palabra está mal escrita?\n«'+sentBad+'»',bad,three,'Se escribe «'+good+'».',{_u:'sp'+base,chk:{k:'spot',good,bad,sent:sentGood}}),
+    w:tx('✍️ Esta frase tiene una palabra mal escrita. Escríbela bien entera:\n«'+sentBad+'»',[sentGood],'caps',Object.assign({expl:'Se escribe «'+good+'».',chk:{k:'fix',good,bad,sent:sentGood}},/ü/.test(sentGood)?{dier:1}:{}))
+  };
+}
+
+const EVL_CAPS=[ // [mal escrita, bien escrita]
+  ['ayer fui con pedro a barcelona','Ayer fui con Pedro a Barcelona.'],['mi perro se llama toby','Mi perro se llama Toby.'],['lucía vive en sevilla','Lucía vive en Sevilla.'],
+  ['el río ebro pasa por zaragoza','El río Ebro pasa por Zaragoza.'],['mi cumpleaños es en Octubre','Mi cumpleaños es en octubre.'],['hoy es Lunes y llueve','Hoy es lunes y llueve.'],
+  ['estudio en el colegio san patricio','Estudio en el colegio San Patricio.'],['mi amigo carlos vive en españa','Mi amigo Carlos vive en España.'],
+  ['en Verano voy a la playa con ana','En verano voy a la playa con Ana.'],['el teide está en tenerife','El Teide está en Tenerife.'],
+  ['el Sábado vamos a madrid','El sábado vamos a Madrid.'],['mi gata luna duerme mucho','Mi gata Luna duerme mucho.']
+];
+const EVL_CAPN=[ // [frase, nº de mayúsculas necesarias, explicación]
+  ['ayer fui con pedro a barcelona',3,'Ayer (empieza), Pedro (persona) y Barcelona (ciudad).'],
+  ['mi perro toby vive en bilbao',3,'Mi (empieza), Toby (mascota) y Bilbao (ciudad).'],
+  ['hoy es martes y voy al colegio',1,'Solo la primera: «martes» es un día y va con minúscula.'],
+  ['en otoño visito a mi tía lucía',2,'En (empieza) y Lucía (persona). «Otoño» es una estación: minúscula.'],
+  ['el río tajo pasa por toledo',3,'El (empieza), Tajo (río) y Toledo (ciudad).'],
+  ['en marzo viajamos a españa con ana',3,'En (empieza), España (país) y Ana (persona). «Marzo» es un mes: minúscula.']
+];
+const EVL_CAPV=[ // [bien escrita, mal 1, mal 2, mal 3]
+  ['Mi prima Sara vive en Valencia.','Mi prima sara vive en valencia.','mi prima Sara vive en Valencia.','Mi Prima Sara vive en Valencia.'],
+  ['El domingo iremos a Málaga.','El Domingo iremos a Málaga.','el domingo iremos a málaga.','El domingo iremos a málaga.'],
+  ['Mi cumpleaños es en julio.','Mi cumpleaños es en Julio.','mi cumpleaños es en julio.','Mi Cumpleaños es en julio.'],
+  ['Mi gato se llama Pelusa.','Mi gato se llama pelusa.','mi gato se llama Pelusa.','Mi Gato se llama Pelusa.'],
+  ['Este invierno viajamos a Italia.','Este Invierno viajamos a Italia.','Este invierno viajamos a italia.','este invierno viajamos a Italia.'],
+  ['Pablo estudia en el colegio Cervantes.','Pablo estudia en el colegio cervantes.','pablo estudia en el colegio Cervantes.','Pablo estudia en el Colegio cervantes.']
+];
+const EVL_DICT=[
+  'El gigante juega al ajedrez con el mago.','Mi hermana tiene una guitarra nueva.','Los gemelos comen arroz con zanahoria.','En la ciudad hay un circo muy grande.',
+  'Mañana iremos al zoológico con la escuela.','La jirafa come hojas de los árboles más altos.','Mi abuelo me regaló un juguete de madera.','Pablo y Lucía comen queso en el parque.',
+  'El pingüino nada en el agua helada.','La cigüeña hace su nido en la torre.','Hoy tenemos una lección de lengua en la pizarra.','El tren de Madrid llega a las cinco.'
+];
+const EVL_RULES=[ // [pregunta, correcta, falsas, explicación]
+  ['¿Cuál de estas reglas es verdadera?','Delante de e, i el sonido K se escribe QU (queso, esquina).',['Delante de a, o, u el sonido K se escribe QU.','El sonido K se escribe siempre con K.','La Q se escribe sin U.'],'Ca, co, cu → C; que, qui → QU.'],
+  ['¿Cuál de estas reglas es verdadera?','En «güe» y «güi» la U suena, por eso lleva diéresis (¨).',['En «gue» y «gui» la U suena y lleva diéresis.','La diéresis se escribe en «que» y «qui».','En «guerra» la U suena.'],'Cigüeña y pingüino llevan diéresis; guerra y guiso, no.'],
+  ['¿Cuál de estas reglas es verdadera?','El sonido G suave delante de e, i se escribe GUE, GUI (guerra, guitarra).',['El sonido G suave delante de e, i se escribe GE, GI.','El sonido G suave se escribe siempre con J.','La U de «guitarra» se pronuncia.'],'Ge y gi suenan como J (gente); gue y gui suenan suave (guerra).'],
+  ['¿Cuál de estas reglas es verdadera?','Las palabras que acaban en -ción se escriben con C (canción, invitación).',['Las palabras que acaban en -ción se escriben con S.','Las palabras que acaban en -ción se escriben con Z.','Las palabras que acaban en -ción no llevan tilde.'],'Se escriben con C y con tilde: canción.'],
+  ['¿Cuál de estas reglas es verdadera?','La R suena fuerte al principio de una palabra y se escribe con una sola R (rosa).',['La R suena fuerte al principio de una palabra y se escribe RR.','La RR se escribe siempre al principio de las palabras.','La RR nunca se escribe en medio de una palabra.'],'Entre vocales, el sonido fuerte se escribe RR: perro, tierra.'],
+  ['¿Cuál de estas reglas es verdadera?','Entre dos vocales, el sonido R fuerte se escribe RR (perro, carro).',['Entre dos vocales, el sonido R fuerte se escribe R.','«Pero» y «perro» significan lo mismo.','Las dos R de «perro» se separan: pe-r-ro.'],'Pero (palabra de contraste) y perro (animal) son distintas. La RR no se separa: pe-rro.'],
+  ['¿Cuál de estas reglas es verdadera?','El plural de las palabras acabadas en Z cambia la Z por C (luz → luces).',['El plural de las palabras acabadas en Z solo añade una S (luz → luzs).','El plural de «pez» es «pezes».','El plural de «lápiz» es «lápizes».'],'Peces, lápices, voces, veces.'],
+  ['¿Cuál de estas reglas sobre la J es verdadera?','Con ja, jo, ju siempre se escribe J; con je, ji hay que aprender las palabras (jefe, gente).',['Con ge, gi siempre se escribe J.','El sonido J solo se escribe con G.','Con ja, jo, ju se escribe G.'],'Gente y gimnasio con G; jefe y jirafa con J.'],
+  ['¿Cuál de estas reglas sobre las mayúsculas es verdadera?','Los días, los meses y las estaciones se escriben con minúscula.',['Los días de la semana siempre llevan mayúscula.','Los meses siempre llevan mayúscula.','Las estaciones siempre llevan mayúscula.'],'Lunes, octubre y otoño con minúscula; Madrid, Lucía y Toby con mayúscula.'],
+  ['¿Cuál de estas reglas sobre las mayúsculas es verdadera?','Los nombres propios de personas, mascotas y lugares llevan mayúscula.',['Los nombres de personas llevan minúscula.','Solo los nombres de países llevan mayúscula.','Los nombres de ciudades llevan minúscula.'],'Lucía, Toby, Madrid, España, Ebro…']
+];
+const EVL_ORT_FACTS=['La palabra «guitarra» viene del árabe «qitara», que a su vez viene del griego «kithara».','La Real Academia Española (RAE) se fundó en 1713 para cuidar la lengua.','El español es una de las lenguas más habladas del mundo: más de 480 millones de personas lo tienen como lengua materna.','La diéresis solo se usa en español en «güe» y «güi»: cigüeña, pingüino, vergüenza.','Antes de las normas modernas, mucha gente escribía «ke» en vez de «que». ¡Hoy se escribe QUE!'];
+const EVL_ORT_JOKES=['—Profe, ¿qué es un sinónimo? —Una palabra que usas cuando no sabes escribir la otra.','¿Qué le dijo la Z a la C? —¡Tú suenas igual que yo delante de E e I!','¿Cuál es el colmo de un detective? —Encontrar una falta de ortografía y no poder meterla en la cárcel.'];
+
+function buildOrt(){
+  const T=[],W=[];
+  // 1. completar palabras de todos los sonidos mezclados
+  evShuf(EVL_ENT).slice(0,34).forEach(e=>{
+    T.push(mcE('🕵️ Completa la palabra: '+e.shown,e.gap,e.set.slice(1),'Se escribe «'+e.w+'».',{hint:e.clue,_u:'og'+e.w,chk:{k:'gap',w:e.w,gap:e.gap}}));
+  });
+  // 2. una palabra mal escrita entre cuatro
+  evShuf(EVL_ENT).slice(0,26).forEach(e=>{
+    const others=evShuf(EVL_ENT.filter(x=>x.w!==e.w&&x.w[0]!==e.w[0])).slice(0,3).map(x=>x.w);
+    T.push(mcE('🕵️ Una de estas palabras está mal escrita. ¿Cuál?',e.vars[1],others,'Se escribe «'+e.w+'».',{_u:'in'+e.w,chk:{k:'intr',good:e.w,bad:e.vars[1],others}}));
+  });
+  // 3. frases con una palabra mal escrita
+  EVL_SPOT.forEach(tpl=>{const r=evlSpot(tpl);T.push(r.t);W.push(r.w);});
+  // 4. reglas
+  EVL_RULES.forEach(([q,a,w,x],i)=>T.push(mcE(q,a,w,x,{_u:'ru'+i,chk:{k:'rule',i}})));
+  // 5. mayúsculas
+  EVL_CAPN.forEach(([s,n,x],i)=>T.push(mcE('🔠 ¿Cuántas mayúsculas necesita esta frase?\n«'+s+'.»',String(n),['0','1','2','3','4','5'].filter(v=>v!==String(n)&&Math.abs(+v-n)<=2).slice(0,3),x,{_u:'cn'+i,chk:{k:'capn',s,n}})));
+  EVL_CAPV.forEach(([g,...b],i)=>T.push(mcE('🔠 ¿Cuál de estas frases está bien escrita?',g,b,'Mayúscula al empezar y en los nombres propios; minúscula en días, meses y estaciones.',{_u:'cv'+i,chk:{k:'capv',g}})));
+  EVL_CAPS.forEach(([bad,good])=>W.push(tx('✍️ Escribe bien esta frase (mayúsculas y punto final):\n«'+bad+'»',[good],'caps',{expl:'Queda así: «'+good+'»',chk:{k:'caps',bad,good}})));
+  // 6. dictados
+  EVL_DICT.forEach(s=>W.push(Object.assign(l2dictS(s),{chk:{k:'dict',s}},/ü/.test(s)?{dier:1}:{})));
+  // 7. plurales con Z → C y palabras con pista
+  L2_Z_PL.slice(0,8).forEach(([s,p])=>W.push(tx('✍️ Escribe el plural de «'+s+'». ¡Cuidado con la Z!',[p],'loose',{expl:'La Z se cambia por C: '+s+' → '+p+'.',chk:{k:'zpl',s,p}})));
+  evShuf(EVL_ENT.filter(e=>e.clue&&!/ü/.test(e.w))).slice(0,14).forEach(e=>W.push(tx('🕵️ '+e.clue+'. (Empieza por «'+e.w[0]+'» y tiene '+e.w.length+' letras.)',[e.w],'loose',{expl:'Se escribe «'+e.w+'».',chk:{k:'clue',w:e.w}})));
+  evSprinkle(T,EVL_ORT_FACTS,9,4,'fact');evSprinkle(W,EVL_ORT_JOKES,13,5,'joke');
+  return {T,W};
+}
+
+/* ─────────── TALLER DE ESCRITURA ─────────── */
+const EVL_LEARN_ESC=`<h3>Taller de escritura ✍️</h3>
+<p>Repaso de los tres <b>esquemas</b> con textos de ejemplo.</p>
+<p>🎉 <b>Invitación</b>:<br><i>«Querida Sara: ¡El sábado 12 de diciembre cumplo nueve años y quiero celebrarlo contigo! La fiesta será a las 5 de la tarde en mi casa. Ven con ropa cómoda, porque habrá juegos. Confírmame si vienes. Un abrazo, Lucía.»</i><br>Saludo → motivo → cuándo → dónde → detalles → despedida y firma.</p>
+<p>📜 <b>Biografía</b>:<br><i>«Miguel de Cervantes nació en Alcalá de Henares en 1547. De joven fue soldado. En 1605 publicó la primera parte de Don Quijote de la Mancha. Murió en Madrid en 1616.»</i><br>3ª persona, pasado y orden cronológico: nacimiento → infancia y estudios → hechos importantes → final. Si usa «yo» es una <b>autobiografía</b>.</p>
+<p>🧑‍🎨 <b>Personaje</b>:<br><i>«Anselmo es un abuelo de setenta años. Es alto y delgado y tiene el pelo blanco. Es muy bondadoso y paciente. Le encanta contar historias.»</i><br>Quién es → cómo es por fuera → cómo es por dentro → qué hace o le gusta → opinión.</p>
+<p>✅ Siempre: <b>planifica</b>, <b>escribe</b> y <b>revisa</b>.</p>`;
+
+const EVL_INV='Querida Sara: ¡El sábado 12 de diciembre cumplo nueve años y quiero celebrarlo contigo! La fiesta será a las 5 de la tarde en mi casa, en la calle del Sol, número 14. Ven con ropa cómoda, porque habrá juegos en el jardín. Confírmame si vienes llamando a mi mamá. Un abrazo, Lucía.';
+const EVL_BIO='Miguel de Cervantes nació en Alcalá de Henares en 1547. De joven fue soldado y, en la batalla de Lepanto, perdió el uso de la mano izquierda. Años después empezó a escribir. En 1605 publicó la primera parte de «Don Quijote de la Mancha», su obra más famosa. Murió en Madrid en 1616.';
+const EVL_PER='Anselmo es un abuelo de setenta años. Es alto y delgado, tiene el pelo blanco y rizado, los ojos azules y una barba muy larga. Siempre lleva un sombrero de paja. Es muy bondadoso y paciente, y le encanta contar historias a sus nietos. Sus nietos lo adoran porque es tan cariñoso como un osito de peluche.';
+const EVL_PARTS=['El saludo','El motivo (qué se celebra)','Cuándo (día y hora)','Dónde (el lugar)','La despedida y la firma'];
+const EVL_MISS=[ // [invitación incompleta, parte que falta]
+  ['Hola, Pablo: te invito a mi cumpleaños. Será en mi casa. Un abrazo, Hugo.',2],
+  ['Querida Nora: te invito a mi fiesta de disfraces el viernes 18, a las 6 de la tarde. Un abrazo, Eva.',3],
+  ['Te invito a ver una película en mi casa el domingo a las 4 de la tarde. Un beso, Álvaro.',0],
+  ['Querido Leo: te invito a mi fiesta de Navidad el sábado 19, a las 11 de la mañana, en mi casa.',4]
+];
+const EVL_SNIP=[ // [fragmento, tipo]
+  ['«Querida Sara: ¡te invito a mi fiesta de Halloween!»','Una invitación'],['«Nació en 1881 en Málaga y de niño ya dibujaba muy bien.»','Una biografía'],
+  ['«Es una niña pelirroja, delgada y muy valiente.»','La descripción de un personaje'],['«Un abrazo muy fuerte, Marcos.»','Una invitación'],
+  ['«Estudió en París y publicó su primer libro en 1925.»','Una biografía'],['«Tiene los ojos verdes y es muy curioso.»','La descripción de un personaje'],
+  ['«La fiesta será el sábado a las cinco, en mi casa.»','Una invitación'],['«Murió en Madrid y hoy sus libros se leen en todo el mundo.»','Una biografía']
+];
+const EVL_FC=[ // [frase, 'f'|'c']
+  ['Tiene una sonrisa enorme.','f'],['Siempre dice la verdad.','c'],['Lleva gafas redondas.','f'],['Es muy trabajadora.','c'],['Es bajito y fuerte.','f'],
+  ['Se pone nervioso al hablar en público.','c'],['Tiene las manos grandes.','f'],['Es muy curioso y pregunta todo.','c']
+];
+const EVL_3P=[ // [en 1ª persona, en 3ª persona]
+  ['Nací en Madrid.','Nació en Madrid.'],['Estudié en Alcalá.','Estudió en Alcalá.'],['Escribí un libro muy famoso.','Escribió un libro muy famoso.'],
+  ['Viví en México.','Vivió en México.'],['Pinté un cuadro enorme.','Pintó un cuadro enorme.'],['Aprendí a leer muy pronto.','Aprendió a leer muy pronto.']
+];
+
+function buildEsc(){
+  const T=[],W=[];
+  const U=(q,a,w,x,u,c)=>mcE(q,a,w,x,{_u:u,chk:c||{k:'esc'}});
+  // invitación
+  const inv='«'+EVL_INV+'»';
+  T.push(U('Lee la invitación:\n'+inv+'\n¿Quién invita?','Lucía',['Sara','Mamá','El jardín'],'La firma al final dice: Lucía.','i1'));
+  T.push(U('Lee la invitación:\n'+inv+'\n¿Para qué es la invitación?','Para un cumpleaños',['Para una excursión','Para una boda','Para un partido'],'Dice: cumplo nueve años y quiero celebrarlo contigo.','i2'));
+  T.push(U('Lee la invitación:\n'+inv+'\n¿Cuándo es la fiesta?','El sábado 12 de diciembre, a las 5 de la tarde',['El domingo 12 de diciembre, a las 5','El sábado 5 de diciembre, a las 12','El sábado 12 de diciembre, a las 5 de la mañana'],'Cuándo: día y hora.','i3'));
+  T.push(U('Lee la invitación:\n'+inv+'\n¿Dónde será?','En casa de Lucía, calle del Sol, número 14',['En el parque','En el colegio','En casa de Sara'],'Dónde: el lugar.','i4'));
+  T.push(U('«Ven con ropa cómoda, porque habrá juegos en el jardín.» ¿Qué parte de la invitación es?','Los detalles',['El saludo','La despedida','El motivo'],'Los detalles dicen qué llevar, cómo vestirse o cómo confirmar.','i5'));
+  T.push(U('«Un abrazo, Lucía.» ¿Qué parte de la invitación es?','La despedida y la firma',['El saludo','Los detalles','El lugar'],'Va al final.','i6'));
+  T.push(U('«Querida Sara:» ¿Qué parte de la invitación es?','El saludo',['El motivo','La firma','Los detalles'],'Va al principio, con dos puntos.','i7'));
+  EVL_MISS.forEach(([s,k],i)=>T.push(U('🕵️ Esta invitación está incompleta. ¿Qué parte falta?\n«'+s+'»',EVL_PARTS[k],EVL_PARTS.filter((_,j)=>j!==k).slice(0,3),'Una invitación necesita saludo, motivo, cuándo, dónde y despedida.','m'+i,{k:'miss',s,k2:k})));
+  T.push(chips('Ordena esta invitación:',['Querido Leo:','te invito a mi fiesta de pijamas','el viernes 20 a las 7 de la tarde','en mi casa.','Un abrazo, Dani.'],'Querido Leo: te invito a mi fiesta de pijamas el viernes 20 a las 7 de la tarde en mi casa. Un abrazo, Dani.','Saludo, motivo, cuándo, dónde y despedida.'));
+  W.push(tx('Según la invitación de Lucía, ¿cuántos años cumple?','Nueve','keys',{keys:[['nueve','9']],wb:1,expl:'Cumplo nueve años.'}));
+  W.push(tx('Según la invitación de Lucía, ¿a qué hora es la fiesta?','A las cinco de la tarde','keys',{keys:[['5','cinco']],wb:1,expl:'A las 5 de la tarde.'}));
+  W.push(tx('Según la invitación de Lucía, ¿qué día de la semana es la fiesta?','El sábado','keys',{keys:[['sabado']],expl:'El sábado 12 de diciembre.'}));
+  W.push(tx('Según la invitación de Lucía, ¿cómo tiene que ir vestida Sara?','Con ropa cómoda','keys',{keys:[['comoda']],expl:'Ven con ropa cómoda.'}));
+  W.push(tx('Escribe el saludo con el que empieza la invitación de Lucía (sin los dos puntos).','Querida Sara','keys',{keys:[['querida'],['sara']],wb:1,expl:'«Querida Sara:»'}));
+  // biografía
+  const bio='«'+EVL_BIO+'»';
+  T.push(U('Lee la biografía:\n'+bio+'\n¿Dónde nació Cervantes?','En Alcalá de Henares',['En Madrid','En Lepanto','En Toledo'],'Nació en Alcalá de Henares.','b1'));
+  T.push(U('Lee la biografía:\n'+bio+'\n¿En qué año nació?','1547',['1605','1616','1571'],'Nació en 1547.','b2'));
+  T.push(U('Lee la biografía:\n'+bio+'\n¿Cuál es su obra más famosa?','Don Quijote de la Mancha',['La Galatea','El Lazarillo','Platero y yo'],'Su obra más famosa es Don Quijote de la Mancha.','b3'));
+  T.push(U('Lee la biografía:\n'+bio+'\n¿Qué le pasó en la batalla de Lepanto?','Perdió el uso de la mano izquierda',['Perdió un libro','Se hizo escritor','Nació allí'],'Fue soldado y quedó herido en una mano.','b4'));
+  T.push(U('El texto de Cervantes está escrito…','En 3ª persona y en pasado',['En 1ª persona y en presente','En 2ª persona y en futuro','Con órdenes'],'Nació, fue, publicó, murió: él/ella y pasado.','b5'));
+  T.push(U('El texto sobre Cervantes sigue un orden…','Cronológico (de antes a después)',['Alfabético','De lo más famoso a lo menos famoso','Sin ningún orden'],'Nacimiento, juventud, obra y muerte.','b6'));
+  T.push(U('«Murió en Madrid en 1616.» ¿Qué parte de la biografía es?','El final de la vida',['El nacimiento','La infancia','La invitación'],'Cuenta cuándo y dónde murió.','b7'));
+  T.push(U('Si Cervantes hubiera escrito su vida diciendo «Nací en Alcalá de Henares», ¿cómo se llamaría el texto?','Autobiografía',['Biografía','Descripción','Invitación'],'«Auto» significa «uno mismo».','b8'));
+  T.push(U('¿Cuál de estas frases NO pertenece a una biografía?','Primero mezcla la harina con el azúcar.',['Nació en Málaga en 1881.','A los diez años ya dibujaba.','Murió en Francia en 1973.'],'Mezclar harina es de una receta.','b9'));
+  T.push(chips('Ordena la vida de Cervantes:',['Nació en Alcalá de Henares en 1547.','Fue soldado en la batalla de Lepanto.','Publicó «Don Quijote» en 1605.','Murió en Madrid en 1616.'],'Nació en Alcalá de Henares en 1547. Fue soldado en la batalla de Lepanto. Publicó «Don Quijote» en 1605. Murió en Madrid en 1616.','De antes a después.'));
+  T.push(chips('Ordena la vida de Frida Kahlo:',['Nació en Coyoacán, México, en 1907.','A los 18 años tuvo un grave accidente de autobús.','Mientras se recuperaba, empezó a pintar.','Pintó muchos autorretratos.','Murió en 1954.'],'Nació en Coyoacán, México, en 1907. A los 18 años tuvo un grave accidente de autobús. Mientras se recuperaba, empezó a pintar. Pintó muchos autorretratos. Murió en 1954.','Primero nació, luego el accidente, después la pintura y al final murió.'));
+  EVL_3P.forEach(([a,b],i)=>W.push(tx('✍️ Pasa a tercera persona, como en una biografía:\n«'+a+'»',[b],'caps',{expl:'Queda: «'+b+'»',chk:{k:'3p',a,b}})));
+  W.push(tx('¿En qué año murió Cervantes, según el texto?','En 1616','keys',{keys:[['1616']],wb:1,expl:'Murió en Madrid en 1616.'}));
+  W.push(tx('¿En qué año publicó la primera parte de Don Quijote?','En 1605','keys',{keys:[['1605']],wb:1,expl:'En 1605.'}));
+  // personaje
+  const per='«'+EVL_PER+'»';
+  T.push(U('Lee la descripción:\n'+per+'\n¿Cuántos años tiene Anselmo?','Setenta',['Sesenta','Ochenta','Cincuenta'],'Anselmo tiene setenta años.','c1'));
+  T.push(U('Lee la descripción:\n'+per+'\n¿Qué dato describe su ASPECTO FÍSICO?','Tiene el pelo blanco y rizado.',['Es muy paciente.','Le encanta contar historias.','Es bondadoso.'],'El pelo es un rasgo físico.','c2'));
+  T.push(U('Lee la descripción:\n'+per+'\n¿Qué dato describe su CARÁCTER?','Es bondadoso y paciente.',['Lleva un sombrero de paja.','Tiene los ojos azules.','Tiene una barba muy larga.'],'Bondadoso y paciente son rasgos de carácter.','c3'));
+  T.push(U('«Es tan cariñoso como un osito de peluche.» ¿Qué recurso se usa?','Una comparación',['Un saludo','Una pregunta','Una fecha'],'Compara al abuelo con un osito.','c4'));
+  T.push(U('En la descripción de Anselmo, ¿qué le gusta hacer?','Contar historias a sus nietos',['Pintar cuadros','Jugar al fútbol','Cocinar tartas'],'Le encanta contar historias.','c5'));
+  EVL_FC.forEach(([s,t],i)=>T.push(U('¿Qué describe esta frase?\n«'+s+'»',t==='f'?'Su aspecto físico':'Su carácter',[t==='f'?'Su carácter':'Su aspecto físico','Una despedida','Un saludo'],t==='f'?'Es algo que se ve por fuera.':'Es algo de cómo es por dentro.','fc'+i,{k:'fc',s,t})));
+  EVL_SNIP.forEach(([s,k],i)=>T.push(U('¿A qué tipo de texto pertenece este fragmento?\n'+s,k,['Una invitación','Una biografía','La descripción de un personaje','Una receta'].filter(x=>x!==k).slice(0,3),'Fíjate en las pistas: saludo y fecha (invitación), nació y murió (biografía), cómo es (descripción).','sn'+i,{k:'snip',s,t:k})));
+  W.push(tx('¿De qué color tiene los ojos Anselmo?','Azules','keys',{keys:[['azul']],expl:'Los ojos azules.'}));
+  W.push(tx('¿Qué lleva siempre Anselmo en la cabeza?','Un sombrero de paja','keys',{keys:[['sombrero']],expl:'Un sombrero de paja.'}));
+  W.push(tx('Escribe UN adjetivo de carácter de Anselmo.','Bondadoso o paciente o cariñoso','keys',{keys:[['bondadoso','paciente','cariñoso']],expl:'Es bondadoso, paciente y cariñoso.'}));
+  W.push(tx('Escribe UN rasgo físico de Anselmo (por ejemplo, el color del pelo).','Blanco o rizado','keys',{keys:[['blanco','rizado','alto','delgado','barba','azules']],expl:'Es alto y delgado, de pelo blanco y rizado, ojos azules y barba larga.'}));
+  [...T,...W].forEach(q=>{if(!q.chk&&q.t!=='chips')q.chk={k:'esc'};});
+  evSprinkle(T,['«Biografía» viene del griego: «bios» (vida) y «grafía» (escribir). ¡Escribir una vida!','En español se usa «Querido» para chicos y «Querida» para chicas en las invitaciones y cartas.','Cervantes publicó la segunda parte del Quijote en 1615.'],12,5,'fact');
+  evSprinkle(W,['¿Qué le dijo un abuelo cariñoso a un osito de peluche? —¡Hoy no te pareces a mí!'],99,3,'joke');
+  return {T,W};
+}
+
+/* ═══════════════════════════════════════════════
+   CONTENIDO — 1ª EVALUACIÓN de LENGUA (martes 1 dic 2026) · parte 2
+   Módulos nuevos: gramática en acción · vocabulario en acción · lectura con textos nuevos.
+   Después, los juegos y el pack completo (reutiliza los módulos de los Cycle Test 1 y 2).
+═══════════════════════════════════════════════ */
+
+/* ─────────── GRAMÁTICA EN ACCIÓN ─────────── */
+const EVL_LEARN_GRAM=`<h3>Gramática en acción 🧩</h3>
+<p>Repaso de las cuatro cosas del taller de gramática, todas juntas:</p>
+<p>🗣️ <b>Oraciones y palabras</b>: una <b>oración</b> tiene sentido completo, empieza con mayúscula y acaba en punto. Se forma con <b>palabras</b> separadas por espacios.</p>
+<p>🔡 <b>Sonidos y letras</b>: no siempre hay las mismas letras que sonidos. La <b>h</b> no suena, la <b>u</b> de «que» tampoco, y <b>ch</b>, <b>ll</b> y <b>rr</b> son 2 letras con un solo sonido.</p>
+<p>👏 <b>La sílaba</b>: es cada golpe de voz (¡cada palmada!). 1 sílaba = monosílaba, 2 = bisílaba, 3 = trisílaba y 4 o más = polisílaba.</p>
+<p>🏷️ <b>El sustantivo</b>: nombra personas, animales, cosas y lugares. Tiene <b>género</b> (masculino: el, un · femenino: la, una) y <b>número</b> (singular: uno · plural: varios). El plural suele acabar en <b>-s</b> o <b>-es</b>; si acaba en <b>z</b>, la z cambia a <b>c</b> (luz → luces).</p>
+<p>🔎 <b>Truco</b>: para saber si una palabra es sustantivo, prueba a ponerle «el» o «la» delante: el mapa, la flor… ¡pero no «el correr»!</p>`;
+
+const EVL_NS=[ // [oración, [sustantivo, género, número]…]
+  ['Los niños comen manzanas en el parque.',[['niños','m','p'],['manzanas','f','p'],['parque','m','s']]],
+  ['La profesora escribe en la pizarra.',[['profesora','f','s'],['pizarra','f','s']]],
+  ['El gato duerme en el sofá.',[['gato','m','s'],['sofá','m','s']]],
+  ['Mi hermana lee un cuento.',[['hermana','f','s'],['cuento','m','s']]],
+  ['Las flores huelen muy bien.',[['flores','f','p']]],
+  ['Mi abuelo toca la guitarra.',[['abuelo','m','s'],['guitarra','f','s']]],
+  ['Los peces nadan en el río.',[['peces','m','p'],['río','m','s']]],
+  ['El tren llega a la estación.',[['tren','m','s'],['estación','f','s']]],
+  ['Mi madre prepara la cena.',[['madre','f','s'],['cena','f','s']]],
+  ['Las niñas dibujan un mapa.',[['niñas','f','p'],['mapa','m','s']]],
+  ['El perro come huesos en el jardín.',[['perro','m','s'],['huesos','m','p'],['jardín','m','s']]],
+  ['Dos lápices están sobre la mesa.',[['lápices','m','p'],['mesa','f','s']]],
+  ['La luna brilla en el cielo.',[['luna','f','s'],['cielo','m','s']]],
+  ['Mis primos viven en una ciudad.',[['primos','m','p'],['ciudad','f','s']]]
+];
+const EVL_GN={ms:'masculino singular',mp:'masculino plural',fs:'femenino singular',fp:'femenino plural'};
+const evlNear=(n,lo,hi,k)=>{const out=[];for(let d=1;out.length<k&&d<8;d++){[n+d,n-d].forEach(v=>{if(v>=lo&&v<=hi&&out.length<k&&!out.includes(v))out.push(v);});}return out.map(String);};
+const EVL_GRAM_FACTS=['Las sílabas son como palmadas: tu boca da un «golpe» de voz por cada una.','El género de las palabras es solo una regla de cada lengua: «la luna» en español es «der Mond» (masculino) en alemán.','Hay sustantivos que cambian de significado con el género: el cometa (en el cielo) y la cometa (la de volar).','«Murciélago» es una palabra con cuatro sílabas y con las cinco vocales.'];
+const EVL_GRAM_JOKES=['¿Qué le dijo un sustantivo a otro? —¡Qué nombre tan bonito tienes!','¿Por qué la palabra «monosílaba» es tan tímida? —Porque solo tiene una sílaba para hablar.'];
+
+function buildGram(){
+  const T=[],W=[];
+  const clean=t=>t.replace(/[.,¿?¡!]/g,'');
+  const U=(q,a,w,x,u,c)=>mcE(q,a,w,x,{_u:u,chk:c});
+  EVL_NS.forEach(([s,ns],i)=>{
+    const words=s.split(' ').length;
+    T.push(U('🧩 ¿Cuántas palabras tiene esta oración?\n«'+s+'»',String(words),evlNear(words,1,12,3),'Cuenta los espacios y suma uno: '+words+' palabras.','w'+i,{k:'words',s,n:words}));
+    T.push(U('🏷️ ¿Cuántos sustantivos hay en esta oración?\n«'+s+'»',String(ns.length),evlNear(ns.length,0,4,3),'Sustantivos: '+ns.map(x=>x[0]).join(', ')+'.','nc'+i,{k:'nouncount',s,n:ns.length}));
+    const nouns=new Set(ns.map(x=>x[0].toLowerCase()));
+    const non=[...new Set(s.split(' ').map(clean).filter(t=>t.length>=3&&!nouns.has(t.toLowerCase())))];
+    const fill=evShuf(SUS_O).filter(x=>!non.includes(x));
+    const ans=ns[i%ns.length][0];
+    T.push(U('🏷️ ¿Cuál de estas palabras de la oración es un sustantivo?\n«'+s+'»',ans,evShuf([...non,...fill]).slice(0,3),'«'+ans+'» es un sustantivo: nombra a una persona, un animal, una cosa o un lugar.','np'+i,{k:'nounpick',s,ans}));
+    const pick=ns[(i+1)%ns.length];
+    const gn=pick[1]+pick[2];
+    T.push(U('🏷️ En esta oración, ¿cómo es el sustantivo «'+pick[0]+'»?\n«'+s+'»',EVL_GN[gn],Object.keys(EVL_GN).filter(k=>k!==gn).map(k=>EVL_GN[k]),'«'+pick[0]+'» es '+EVL_GN[gn]+'.','gn'+i,{k:'gn',s,w:pick[0],g:pick[1],n:pick[2]}));
+    W.push(txn('✍️ ¿Cuántas palabras tiene esta oración?\n«'+s+'»',words,{chk:{k:'words',s,n:words}}));
+  });
+  // plurales
+  evShuf(SUS_PL).slice(0,16).forEach(([s,p],i)=>{
+    const w3=evShuf(sPlWrong(s,p)).slice(0,3);
+    if(w3.length<3)return;
+    T.push(U('🏷️ ¿Cuál es el plural de «'+s+'»?',p,w3,p===s?'Esta palabra no cambia en el plural.':'El plural es «'+p+'».','pl'+i,{k:'plural',s,p}));
+  });
+  evShuf(SUS_PL).slice(0,12).forEach(([s,p])=>W.push(tx('✍️ Escribe el plural de «'+s+'».',[p],'loose',{expl:'El plural es «'+p+'».',chk:{k:'plural',s,p}})));
+  // femeninos
+  const FEM=SUS_PAR.map(x=>x[1]);
+  SUS_PAR.slice(0,12).forEach(([m,f],i)=>{
+    const w3=evShuf(FEM.filter(x=>x!==f)).slice(0,3);
+    T.push(U('🏷️ ¿Cuál es el femenino de «'+m+'»?',f,w3,'El femenino de «'+m+'» es «'+f+'».','fe'+i,{k:'fem',m,f}));
+  });
+  evShuf(SUS_PAR).slice(0,8).forEach(([m,f])=>W.push(tx('✍️ Escribe el femenino de «'+m+'».',[f],'loose',{expl:'El femenino de «'+m+'» es «'+f+'».',chk:{k:'fem',m,f}})));
+  // artículo
+  evShuf(SUS_GEN).slice(0,14).forEach(([w,g],i)=>{
+    const a=g==='m'?'el':'la';
+    T.push(U('🏷️ ¿Qué artículo va delante de «'+w+'»?',a,['el','la','los','las'].filter(x=>x!==a),'Se dice «'+a+' '+w+'».','ar'+i,{k:'art',w,g}));
+  });
+  // sílabas
+  const SILK=['monosílaba','bisílaba','trisílaba','polisílaba'];
+  evShuf(SIL_W).slice(0,16).forEach(([w,s],i)=>{
+    const n=silN(s);
+    T.push(U('👏 ¿Cuántas sílabas tiene «'+w+'»?',String(n),evlNear(n,1,5,3),'Se separa así: '+s+'.','sn'+i,{k:'sylN',w,n,s}));
+  });
+  evShuf(SIL_W).slice(0,12).forEach(([w,s],i)=>{
+    const n=silN(s),kind=silKind(n);
+    T.push(U('👏 ¿Qué clase de palabra es «'+w+'» según sus sílabas?',kind,SILK.filter(x=>x!==kind),w+' = '+s+' ('+n+(n===1?' sílaba':' sílabas')+').','sk'+i,{k:'sylK',w,kind,s}));
+  });
+  evShuf(SIL_W.filter(x=>silN(x[1])>=2)).slice(0,12).forEach(([w,s],i)=>{
+    const w3=evShuf(silWrong(s.split('-'))).slice(0,3);
+    if(w3.length<3)return;
+    T.push(U('👏 ¿Cómo se separa en sílabas «'+w+'»?',s,w3,'Se separa así: '+s+'.','ss'+i,{k:'sylS',w,s}));
+  });
+  evShuf(SIL_W).slice(0,10).forEach(([w,s])=>W.push(txn('✍️ ¿Cuántas sílabas tiene «'+w+'»?',silN(s),{chk:{k:'sylN',w,n:silN(s),s}})));
+  evShuf(SIL_W.filter(x=>silN(x[1])>=2)).slice(0,10).forEach(([w,s])=>W.push(tx('✍️ Separa en sílabas «'+w+'» (con guiones).',[s],'loose',{expl:'Se separa así: '+s+'.',chk:{k:'sylS',w,s}})));
+  // sonidos y letras
+  evShuf(SON_W).slice(0,10).forEach(([w,l,so],i)=>{
+    T.push(U('🔡 ¿Cuántas letras tiene «'+w+'»?',String(l),evlNear(l,2,9,3),'«'+w+'» tiene '+l+' letras.','le'+i,{k:'letN',w,n:l}));
+    T.push(U('🔡 ¿Cuántos sonidos tiene «'+w+'»?',String(so),evlNear(so,2,9,3),'«'+w+'» tiene '+so+' sonidos'+(l!==so?' (hay letras que no suenan o que suenan juntas).':'.'),'so'+i,{k:'sonN',w,n:so,l}));
+  });
+  const more=SON_W.filter(x=>x[1]>x[2]),same=SON_W.filter(x=>x[1]===x[2]);
+  evShuf(more).slice(0,6).forEach(([w,l,so],i)=>{
+    const w3=evShuf(same).slice(0,3).map(x=>x[0]);
+    T.push(U('🔡 ¿Cuál de estas palabras tiene MÁS letras que sonidos?',w,w3,'«'+w+'» tiene '+l+' letras y '+so+' sonidos.','mo'+i,{k:'moreL',w,others:w3}));
+  });
+  evShuf(SON_W).slice(0,6).forEach(([w,l,so])=>W.push(txn('✍️ ¿Cuántos sonidos tiene «'+w+'»?',so,{chk:{k:'sonN',w,n:so,l}})));
+  // oraciones
+  evShuf(ORA_S).slice(0,8).forEach((s,i)=>{
+    const w3=evShuf(ORA_NO).slice(0,3);
+    T.push(U('🧩 ¿Cuál de estas opciones es una ORACIÓN?',s,w3,'Una oración tiene sentido completo y acaba en punto.','oy'+i,{k:'oraYes',s,others:w3}));
+  });
+  evShuf(ORA_NO).slice(0,6).forEach((s,i)=>{
+    const w3=evShuf(ORA_S).slice(0,3);
+    T.push(U('🧩 ¿Cuál de estas opciones NO es una oración, sino un grupo de palabras?',s,w3,'Le falta decir qué pasa: no tiene sentido completo.','on'+i,{k:'oraNo',s,others:w3}));
+  });
+  evShuf(ORA_S.filter(s=>{const t=s.replace('.','').split(' ').map(x=>x.toLowerCase());return new Set(t).size===t.length&&t.length>=4&&t.length<=7;})).slice(0,10).forEach(s=>{
+    const toks=s.replace('.','').split(' ');
+    toks[toks.length-1]+='.';
+    T.push(chips('🧩 Ordena las palabras para formar una oración:',toks,[toks.join(' ')],'Empieza con mayúscula y acaba en punto.'));
+  });
+  ORA_MAL.forEach(([m,b])=>W.push(tx('✍️ Escribe bien esta oración (mayúscula y punto):\n«'+m+'»',[b],'caps',{expl:'Queda: «'+b+'»',chk:{k:'oraFix',m,b}})));
+  evSprinkle(T,EVL_GRAM_FACTS,13,5,'fact');evSprinkle(W,EVL_GRAM_JOKES,17,6,'joke');
+  return {T:uniqQ(T),W:uniqQ(W)};
+}
+
+/* ─────────── VOCABULARIO EN ACCIÓN ─────────── */
+const EVL_LEARN_VOC=`<h3>Vocabulario en acción 📚</h3>
+<p>🔄 <b>Sinónimos</b> (casi igual significado: <i>grande – enorme</i>) y <b>antónimos</b> (contrario: <i>abrir – cerrar</i>). Sirven para <b>no repetir palabras</b>: en vez de «La casa es grande y el jardín es grande», di «La casa es grande y el jardín es <b>enorme</b>».</p>
+<p>🎭 <b>Polisemia</b>: una palabra con <b>varios significados</b>. El significado lo descubres con la <b>frase</b>: <i>«Nos sentamos en el banco»</i> (asiento) · <i>«Fui al banco a sacar dinero»</i> (donde se guarda el dinero).</p>
+<p>🌳 <b>Familias de palabras</b>: nacen de la misma <b>palabra base</b>. De <i>zapato</i> salen <i>zapatero, zapatería, zapatilla</i>. ¡Cuidado con los intrusos que solo se parecen! <i>zanahoria</i> empieza por «za» pero no es de la familia de zapato.</p>
+<p>✍️ <b>Truco</b>: al escribir, relee y busca palabras repetidas. ¡Cambia alguna por un sinónimo!</p>`;
+const EVL_REP=[ // [texto, palabra repetida (forma del texto), correcta, falsas, base, base de la correcta]
+  ['La casa es grande. El jardín también es grande.','grande','enorme',['pequeño','rápido','bonito'],'grande','enorme'],
+  ['Ana está contenta. Su hermano también está contento.','contento','alegre',['triste','enfadado','cansado'],'contento','alegre'],
+  ['El perro corre rápido. El gato también corre rápido.','rápido','veloz',['lento','despacio','torpe'],'rápido','veloz'],
+  ['Hoy miramos el mar. Después miramos el cielo.','miramos','observamos',['cantamos','rompimos','comimos'],'mirar','observar'],
+  ['Empezamos a las nueve. Empezamos la lección de lengua.','Empezamos','Comenzamos',['Terminamos','Dormimos','Perdimos'],'empezar','comenzar'],
+  ['Tengo mucho miedo. Mi hermano también tiene miedo.','miedo','temor',['sueño','hambre','prisa'],'miedo','temor'],
+  ['Mi coche es rojo. El coche de Pablo es azul.','coche','automóvil',['camión','bicicleta','patinete'],'coche','automóvil'],
+  ['El examen era fácil. El problema también era fácil.','fácil','sencillo',['difícil','complicado','largo'],'fácil','sencillo'],
+  ['Es un camino largo. El camino acaba en el río.','camino','sendero',['puente','árbol','casa'],'camino','sendero'],
+  ['Fue un error. Otro error y pierdo el punto.','error','fallo',['acierto','premio','juego'],'error','fallo'],
+  ['Mi tía me trajo un regalo. El regalo era un libro.','regalo','obsequio',['libro','regalar','paquete'],'regalo','obsequio'],
+  ['Pablo grita en el patio. Ana grita en el parque.','grita','chilla',['susurra','canta','ríe'],'gritar','chillar'],
+  ['Mi abuela está cansada. Mi abuelo también está cansado.','cansado','agotado',['descansado','dormido','alegre'],'cansado','agotado'],
+  ['La película fue bonita. La música también fue bonita.','bonita','preciosa',['fea','larga','ruidosa'],'bonito','precioso']
+];
+const EVL_SYN_TX=[ // [palabra, sinónimos aceptados]
+  ['grande',['enorme','gigante','inmenso','gigantesco','colosal','descomunal']],['bonito',['hermoso','precioso','lindo','bello']],
+  ['contento',['alegre','feliz']],['empezar',['comenzar','iniciar']],['casa',['hogar','vivienda']]
+];
+const EVL_VOC_FACTS=['«Sinónimo» viene del griego: «syn» (junto) y «onoma» (nombre). ¡Palabras con el mismo nombre!','La palabra con más significados del español… ¡tiene decenas! «Banco», «llave» y «cola» son solo algunas de las polisémicas.','«Compañero» viene de «com» (con) y «panis» (pan): el que come el pan contigo. ¡Es de la familia de «pan»!','En España decimos «ordenador» y en América «computadora»: ¡dos sinónimos regionales!'];
+
+function buildVoc(){
+  const T=[],W=[];
+  const U=(q,a,w,x,u,c)=>mcE(q,a,w,x,{_u:u,chk:c});
+  // 1. evitar repeticiones
+  EVL_REP.forEach(([txt,rep,ans,wr,b1,b2],i)=>{
+    T.push(U('🔄 Para no repetir, ¿qué palabra pondrías en lugar de la segunda «'+rep+'»?\n«'+txt+'»',ans,wr,'«'+ans+'» significa casi lo mismo.','rp'+i,{k:'rep',w:b1,ans:b2,rep}));
+  });
+  // 2. sinónimos y antónimos
+  const classes=Object.values(SYC);
+  classes.filter(c=>c.w.length>=2&&c.op&&SYC[c.op]).forEach((c,i)=>{
+    const w0=c.w[0],ans=c.w[1+(i%(c.w.length-1))];
+    const op=SYC[c.op];
+    const others=evShuf(classes.filter(x=>x!==c&&x!==op&&x.w!==undefined)).slice(0,2).map(x=>x.w[0]);
+    T.push(U('🔄 ¿Qué palabra significa casi lo mismo que «'+w0+'»?',ans,[op.w[0],...others],'«'+w0+'» y «'+ans+'» son sinónimos.','sy'+i,{k:'syn',w:w0,ans}));
+  });
+  const ANTS=[...new Map(SY_BAREANT.filter(x=>!['mucho','todo','entrada'].includes(x[0])).map(x=>[x[0],x])).values()];
+  evShuf(ANTS).slice(0,16).forEach(([a,b,ex],i)=>{
+    const w3=evShuf(ANTS.filter(x=>x[1]!==b&&x[1]!==a&&!ex.includes(x[1]))).slice(0,3).map(x=>x[1]);
+    T.push(U('🔄 ¿Cuál es el contrario (antónimo) de «'+a+'»?',b,w3,'Lo contrario de «'+a+'» es «'+b+'».','an'+i,{k:'ant',a,b,ex}));
+  });
+  // 3. polisemia: la misma palabra completa dos frases
+  const PLQ=[];
+  PL.forEach(([w,ms],pi)=>{
+    const pairs=ms.length>=3?[[0,1],[0,2]]:[[0,1]];
+    pairs.forEach(([i,j])=>{
+      const s1=plBlank(ms[i][1],w),s2=plBlank(ms[j][1],w);
+      if(/___(s|es)\b/.test(s1+' '+s2)||!s1.includes('___')||!s2.includes('___'))return;
+      PLQ.push([w,s1,s2,ms[i][0],ms[j][0],pi]);
+    });
+  });
+  evShuf(PLQ).slice(0,22).forEach(([w,s1,s2,d1,d2],i)=>{
+    const others=evShuf(PL.map(x=>x[0]).filter(x=>x!==w&&!(s1+s2).toLowerCase().includes(x))).slice(0,3);
+    T.push(U('🎭 Una misma palabra completa las dos frases. ¿Cuál es?\n1) «'+s1+'»\n2) «'+s2+'»',w,others,'«'+w+'» es polisémica: '+d1+' / '+d2+'.','pq'+i,{k:'polQ',w,s1,s2}));
+  });
+  // 4. polisemia: ¿qué significa en esta frase?
+  const PLM=[];PL.forEach(([w,ms])=>ms.forEach((m,i)=>PLM.push([w,i,m[1],m[0],ms.map(x=>x[0])])));
+  evShuf(PLM).slice(0,24).forEach(([w,i,s,d,all],k)=>{
+    const mine=all.filter(x=>x!==d);
+    const other=evShuf(PL.filter(p=>p[0]!==w).flatMap(p=>p[1].map(m=>m[0])));
+    const w3=[...mine,...other].slice(0,3);
+    T.push(U('🎭 ¿Qué significa «'+w+'» en esta frase?\n«'+s+'»',d,w3,'En esta frase, «'+w+'» significa: '+d+'.','pm'+k,{k:'polM',w,s,d}));
+  });
+  // 5. familias de palabras
+  FAM.forEach(([b,ds,ints],i)=>{
+    const ans=ints[i%ints.length];
+    T.push(U('🌳 ¿Cuál NO es de la familia de «'+b+'»?',ans,evShuf(ds).slice(0,3),'«'+ans+'» solo se parece a «'+b+'», pero no viene de ella.','fi'+i,{k:'famIn',b,ans,ds}));
+  });
+  const BASEOK=['zapato','pan','flor','libro','papel','fruta','sal','mar','color','leche','reloj','jardín'];
+  FAM.filter(f=>BASEOK.includes(f[0])).forEach(([b,ds],i)=>{
+    const d=ds[(i+1)%ds.length];
+    const w3=evShuf(FAM.map(f=>f[0]).filter(x=>x!==b&&BASEOK.includes(x))).slice(0,3);
+    T.push(U('🌳 ¿Cuál es la palabra base de «'+d+'»?',b,w3,'«'+d+'» viene de «'+b+'».','fb'+i,{k:'famBase',b,d}));
+    W.push(tx('✍️ Escribe la palabra base de «'+d+'».',[b],'loose',{expl:'«'+d+'» viene de «'+b+'».',chk:{k:'famBase',b,d}}));
+  });
+  // 6. escribir
+  evShuf(ANTS).slice(0,14).forEach(([a,b,ex])=>W.push(tx('🔄 Escribe lo contrario (antónimo) de «'+a+'».',[b,...ex],'loose',{expl:'Lo contrario de «'+a+'» es «'+b+'».',chk:{k:'ant',a,b,ex}})));
+  EVL_SYN_TX.forEach(([w,syn])=>W.push(tx('🔄 Escribe un sinónimo de «'+w+'».',syn,'loose',{expl:'Por ejemplo: '+syn.slice(0,3).join(', ')+'.',chk:{k:'syntx',w,syn}})));
+  [['banco','Nos sentamos en el ___ del parque.'],['regla','Dibujo una línea con la ___.'],['llave','Abrí la puerta con la ___.'],['sierra','Cortó el tronco con una ___.'],['pila','Cambié la ___ del mando.'],['falda','Me puse una ___ roja.']].forEach(([w,s])=>
+    W.push(tx('🎭 Escribe la palabra que falta (¡tiene varios significados!):\n«'+s+'»',[w],'loose',{expl:'La palabra es «'+w+'».',chk:{k:'polW',w,s}})));
+  evSprinkle(T,EVL_VOC_FACTS,14,5,'fact');
+  evSprinkle(W,['¿Por qué los sinónimos nunca se pelean? —Porque siempre dicen lo mismo.'],99,4,'joke');
+  return {T:uniqQ(T),W:uniqQ(W)};
+}
+
+/* ─────────── LEE Y RESPONDE (textos nuevos) ─────────── */
+const EVL_LEARN_LECT=`<h3>Lee y responde 📖</h3>
+<p>Tres pasos para entender un texto:</p>
+<p>1️⃣ <b>Antes</b>: mira el título y piensa de qué puede tratar.<br>2️⃣ <b>Durante</b>: lee despacio y subraya las palabras que no entiendas. Si hay una palabra difícil, la frase te da pistas.<br>3️⃣ <b>Después</b>: pregúntate <b>¿de qué trata?</b> (sentido global), <b>¿cuál es la idea más importante?</b> (idea principal) y <b>¿qué dice el texto sobre…?</b> (información relevante).</p>
+<p>🔎 Algunas respuestas están <b>escritas</b> en el texto y otras hay que <b>deducirlas</b> (inferir) con lo que dice.</p>
+<p>✍️ Contesta con frases completas: mayúscula al empezar y punto al final.</p>`;
+const EVL_TEXTS=[
+ {id:'ev1',title:'El camaleón',em:'🦎',
+  body:'El camaleón es un reptil que vive en bosques y selvas, sobre todo en África y en la isla de Madagascar. Es famoso porque puede cambiar de color, pero no lo hace solo para esconderse: también cambia cuando tiene calor o frío y cuando se asusta o se enfada. Sus ojos son muy especiales, porque se mueven cada uno por su lado y así vigila a la vez lo que ocurre delante y detrás. Para cazar, lanza su lengua larga y pegajosa y atrapa insectos en un instante.',
+  test:[
+   mc('¿Qué tipo de animal es el camaleón?','Un reptil',['Un insecto','Un mamífero','Un pez']),
+   mc('¿Dónde vive sobre todo el camaleón?','En África y en Madagascar',['En el Polo Norte','En el mar','En el desierto de Asia']),
+   mc('Además de esconderse, ¿cuándo cambia de color?','Cuando tiene calor o frío, se asusta o se enfada',['Solo cuando duerme','Cuando come insectos','Nunca cambia por otra razón']),
+   mc('¿Cuál es la idea principal del texto?','El camaleón es un reptil con cualidades especiales: cambia de color, mueve los ojos por separado y caza con la lengua',['Los reptiles viven en las selvas','Los insectos son la comida de muchos animales','Madagascar es una isla muy grande']),
+   mc('¿Por qué mueve los ojos cada uno por su lado?','Para vigilar delante y detrás a la vez',['Para dormir mejor','Para cambiar de color','Para atrapar insectos con ellos']),
+   mc('En el texto, «pegajosa» significa…','que se queda pegada a las cosas',['muy fría','que huele mal','muy fuerte']),
+  ],
+  write:[
+   tx('¿Qué atrapa el camaleón con la lengua?','Insectos','keys',{keys:[['insecto']]}),
+   tx('¿En qué isla vive sobre todo, además de en África?','Madagascar','keys',{keys:[['madagascar']]}),
+   tx('Escribe una característica de su lengua.','Es larga y pegajosa.','keys',{keys:[['larga','pegajosa']]}),
+   tx('¿Es el camaleón un reptil o un mamífero?','Un reptil.','keys',{keys:[['reptil']],wb:1}),
+  ]},
+ {id:'ev2',title:'La ardilla olvidadiza',em:'🐿️',
+  body:'Cada otoño, la ardilla Nuez escondía bellotas bajo la tierra para tener comida en invierno. El problema era que Nuez tenía muy mala memoria y siempre olvidaba dónde las había guardado. Un día de primavera, con mucha hambre, buscó y buscó sin encontrar ni una sola bellota. Se sentó triste junto a un roble y, de pronto, vio algo sorprendente: de la tierra habían brotado muchos arbolitos pequeños. ¡Eran las bellotas que había olvidado! Con el tiempo, los arbolitos crecieron y formaron un bosque. Desde entonces, Nuez ya no pasó hambre y nunca más se enfadó consigo misma por olvidar.',
+  test:[
+   mc('¿Cómo se llamaba la ardilla?','Nuez',['Bellota','Roble','Primavera']),
+   mc('¿Por qué Nuez no encontraba su comida?','Porque olvidaba dónde la había guardado',['Porque se la comían otros animales','Porque estaba enferma','Porque no sabía cavar']),
+   mc('¿Qué vio Nuez junto al roble?','Muchos arbolitos pequeños que habían brotado',['Un montón de bellotas','Otra ardilla','Un nido vacío']),
+   mc('¿Cómo se sentía Nuez al no encontrar nada?','Triste y con hambre',['Contenta y tranquila','Aburrida y con sueño','Enfadada con el roble'],'Se sentó triste y tenía mucha hambre: se deduce que se sentía triste.'),
+   mc('¿Cuál es la idea principal del cuento?','Gracias a lo que Nuez olvidó, nació un bosque que le dio comida',['Las ardillas viven en los robles','El otoño es la mejor estación','Hay que guardar la comida en invierno']),
+   mc('En el texto, «brotado» significa…','salido de la tierra, nacido',['caído','secado','roto']),
+  ],
+  write:[
+   tx('¿Qué guardaba Nuez bajo la tierra?','Bellotas','keys',{keys:[['bellota']]}),
+   tx('¿En qué estación buscó la comida sin encontrarla?','En primavera','keys',{keys:[['primavera']]}),
+   tx('¿En qué se convirtieron las bellotas olvidadas?','En arbolitos y luego en un bosque','keys',{keys:[['arbol','bosque','roble']]}),
+  ]},
+ {id:'ev3',title:'Cómo plantar un girasol',em:'🌻',
+  body:'Para plantar un girasol necesitas una maceta grande, tierra, una semilla y agua. Primero, llena la maceta con tierra hasta casi arriba. Después, haz un agujero pequeño con el dedo y mete la semilla dentro. A continuación, tapa el agujero con un poco de tierra y riega con cuidado. Por último, coloca la maceta en un lugar donde le dé mucho el sol. En una o dos semanas verás salir un brote verde.',
+  test:[
+   mc('¿Qué tipo de texto es?','Un texto instructivo: explica los pasos para hacer algo',['Un cuento','Una noticia','Una descripción de una flor']),
+   mc('¿Cuál es el primer paso?','Llenar la maceta con tierra',['Regar la semilla','Hacer un agujero','Poner la maceta al sol']),
+   mc('¿Qué haces justo después de meter la semilla en el agujero?','Tapar el agujero con tierra y regar con cuidado',['Colocar la maceta al sol','Llenar la maceta de agua','Sacar la semilla otra vez']),
+   mc('¿Dónde hay que colocar la maceta?','Donde le dé mucho el sol',['En un cuarto oscuro','Debajo de la cama','En el congelador']),
+   mc('¿Para qué sirven palabras como «primero», «después» y «por último»?','Para ordenar los pasos',['Para saludar','Para contar un chiste','Para decir cuántos años tienes']),
+   mc('¿Cuál de estas cosas NO necesitas para plantar el girasol?','Un martillo',['Una maceta grande','Una semilla','Agua']),
+   chips('Ordena los pasos para plantar el girasol:',['Llena la maceta con tierra.','Haz un agujero y mete la semilla.','Tapa la semilla y riega.','Pon la maceta al sol.'],['Llena la maceta con tierra. Haz un agujero y mete la semilla. Tapa la semilla y riega. Pon la maceta al sol.'],'Siguen el orden: primero, después, a continuación y por último.'),
+  ],
+  write:[
+   tx('¿Con qué se hace el agujero para la semilla?','Con el dedo','keys',{keys:[['dedo']]}),
+   tx('¿Qué verás salir en una o dos semanas?','Un brote verde','keys',{keys:[['brote']]}),
+   tx('¿Qué hay que hacer con cuidado después de tapar la semilla?','Regar','keys',{keys:[['regar','riega']]}),
+   tx('¿Qué necesitas además de la maceta, la tierra y la semilla?','Agua','keys',{keys:[['agua']]}),
+  ]},
+ {id:'ev4',title:'Mi isla favorita',em:'🏝️',
+  body:'Mi isla favorita es muy pequeña y está rodeada de un mar azul y tranquilo. En la orilla hay una playa de arena blanca y fina donde se esconden cangrejos diminutos. Detrás de la playa crece un bosque de palmeras muy altas que dan sombra a todas horas. En el centro de la isla hay una colina verde y desde su cima se ve el mar por todas partes. Por las tardes, el cielo se pinta de naranja y rosa, y las olas suenan como una canción de cuna.',
+  test:[
+   mc('¿Cómo es el mar que rodea la isla?','Azul y tranquilo',['Gris y con mucho oleaje','Verde y frío','Transparente y helado']),
+   mc('¿Cómo es la arena de la playa?','Blanca y fina',['Negra y gruesa','Amarilla y con piedras','Roja y húmeda']),
+   mc('¿Qué crece detrás de la playa?','Un bosque de palmeras muy altas',['Un campo de trigo','Un desierto','Una ciudad']),
+   mc('¿Qué se ve desde la cima de la colina?','El mar por todas partes',['Una ciudad enorme','Montañas con nieve','Un río largo']),
+   mc('En el texto, «cima» significa…','la parte más alta',['la parte más baja','la orilla','la sombra']),
+   mc('«Las olas suenan como una canción de cuna.» ¿Qué recurso se usa?','Una comparación',['Una pregunta','Una orden','Una fecha']),
+   mc('¿De qué trata el texto?','De cómo es una isla',['De cómo llegar a una isla','De un barco que se hunde','De un viaje en avión']),
+  ],
+  write:[
+   tx('¿Qué animales se esconden en la arena?','Cangrejos','keys',{keys:[['cangrejo']]}),
+   tx('¿Qué da sombra a todas horas?','Las palmeras','keys',{keys:[['palmera']]}),
+   tx('¿De qué dos colores se pinta el cielo por las tardes?','Naranja y rosa','keys',{keys:[['naranja'],['rosa']]}),
+  ]},
+ {id:'ev5',title:'La carta de Leo',em:'💌',
+  body:'Querida abuela: ¡Cuánto te echo de menos! Esta semana ha sido genial en el cole, porque hemos empezado un proyecto sobre los animales del bosque. Yo he elegido el zorro y mi profesora dice que mi dibujo es el mejor de la clase. El sábado jugué un partido de fútbol con mis primos y ganamos 3 a 2. Me gustaría que vinieras a verme jugar el próximo sábado, a las diez de la mañana, en el parque. Te quiero mucho. Un abrazo enorme, Leo.',
+  test:[
+   mc('¿Quién escribe la carta?','Leo',['La abuela','La profesora','Su primo']),
+   mc('¿A quién va dirigida la carta?','A su abuela',['A su profesora','A sus primos','A un amigo']),
+   mc('¿De qué es el proyecto del cole?','De los animales del bosque',['De los planetas','De los deportes','De los dinosaurios']),
+   mc('¿Qué animal eligió Leo para su proyecto?','El zorro',['El lobo','El búho','El oso']),
+   mc('¿Cómo acabó el partido de fútbol?','Ganaron 3 a 2',['Perdieron 3 a 2','Empataron 2 a 2','Ganaron 2 a 0']),
+   mc('¿Para qué escribe Leo la carta?','Para contarle cosas a su abuela y pedirle que vaya a verle jugar',['Para pedirle un regalo','Para invitarla a una fiesta de disfraces','Para contarle que está enfermo']),
+   mc('¿Cómo se siente Leo con su abuela?','Con mucho cariño',['Enfadado','Con miedo','Aburrido'],'Dice «cuánto te echo de menos», «te quiero mucho» y firma con un abrazo enorme: se deduce que siente mucho cariño.'),
+  ],
+  write:[
+   tx('¿Qué día de la semana es el próximo partido?','El sábado','keys',{keys:[['sabado']]}),
+   tx('¿A qué hora es el próximo partido?','A las diez de la mañana','keys',{keys:[['10','diez']],wb:1}),
+   tx('¿Dónde jugará el partido?','En el parque','keys',{keys:[['parque']]}),
+   tx('¿Con quién jugó Leo el partido del sábado pasado?','Con sus primos','keys',{keys:[['primos']]}),
+  ]}
+];
+EVL_TEXTS.forEach(t=>[...t.test,...t.write].forEach(q=>{if(q.t==='mc')q._u=t.id+'|'+q.ans;else q._u=t.id;}));
+EVL_TEXTS.forEach(t=>[...t.test,...t.write].forEach(q=>{if(!q.chk)q.chk={k:'text',id:t.id};}));
+evSprinkle(EVL_TEXTS[0].test,['La piel del camaleón tiene células especiales que reflejan la luz de formas distintas, por eso cambia de color.'],99,3,'fact');
+evSprinkle(EVL_TEXTS[1].test,['Los robles y las bellotas dan comida a muchos animales: ardillas, jabalíes, ciervos y pájaros.'],99,3,'fact');
+evSprinkle(EVL_TEXTS[2].test,['Los girasoles jóvenes giran siguiendo al sol durante el día. ¡Por eso se llaman «gira-sol»!'],99,2,'fact');
+evSprinkle(EVL_TEXTS[3].test,['«Isla» viene del latín «insula». ¡La misma palabra que «aislar»: dejar algo rodeado de agua o de vacío!'],99,2,'fact');
+evSprinkle(EVL_TEXTS[4].test,['Una carta de verdad tiene que viajar en correo: ¡puede tardar días en llegar!'],99,3,'fact');
+
+/* ─────────── JUEGOS ─────────── */
+const evlLetter=(e,keep)=>{const pos=e.w.indexOf(e.gap);return e.w.slice(0,pos)+'_'+e.w.slice(pos+keep);};
+const EVL_KRARE=['kilo','koala','kiwi','karate','kayak','kilómetro'];
+const EVL_SYNP=[['grande','enorme'],['pequeño','diminuto'],['bonito','hermoso'],['feo','horrible'],['rápido','veloz'],['contento','alegre'],['triste','apenado'],['listo','inteligente'],['tonto','bobo'],['valiente','audaz'],['cobarde','miedoso'],['cansado','agotado'],['enfadado','enojado'],['casa','hogar'],['coche','automóvil'],['hablar','charlar'],['mirar','observar'],['empezar','comenzar'],['terminar','acabar'],['gritar','chillar'],['regalo','obsequio'],['camino','sendero'],['error','fallo'],['fácil','sencillo'],['difícil','complicado'],['viejo','anciano']];
+const EVL_ANTP=[['abrir','cerrar'],['subir','bajar'],['ganar','perder'],['entrar','salir'],['amar','odiar'],['nacer','morir'],['recordar','olvidar'],['verdad','mentira'],['bueno','malo'],['fuerte','débil'],['claro','oscuro'],['sano','enfermo'],['rico','pobre'],['pesado','ligero'],['lleno','vacío'],['duro','blando'],['limpio','sucio'],['día','noche'],['antes','después'],['dentro','fuera'],['cerca','lejos'],['paz','guerra'],['norte','sur'],['izquierda','derecha']];
+const EVL_POLIW=['banco','gato','cola','hoja','planta','ratón','regla','carta','diente','muñeca','sierra','sol','llave'];
+const EVL_MAY=[['lucía','may','Lucía es un nombre de persona'],['toby','may','Toby es el nombre de una mascota'],['españa','may','España es un país'],['ebro','may','Ebro es el nombre de un río'],['sevilla','may','Sevilla es una ciudad'],['teide','may','Teide es el nombre de una montaña'],['carlos','may','Carlos es un nombre de persona'],['valencia','may','Valencia es una ciudad'],['italia','may','Italia es un país'],['pelusa','may','Pelusa es el nombre de una gata'],['madrid','may','Madrid es una ciudad'],['pablo','may','Pablo es un nombre de persona'],
+  ['perro','min','«perro» es un nombre común'],['lunes','min','Los días de la semana van con minúscula'],['octubre','min','Los meses van con minúscula'],['verano','min','Las estaciones van con minúscula'],['ciudad','min','«ciudad» es un nombre común'],['río','min','«río» es un nombre común'],['martes','min','Los días de la semana van con minúscula'],['primavera','min','Las estaciones van con minúscula'],['niño','min','«niño» es un nombre común'],['colegio','min','«colegio» es un nombre común'],['enero','min','Los meses van con minúscula'],['otoño','min','Las estaciones van con minúscula'],['país','min','«país» es un nombre común'],['domingo','min','Los días de la semana van con minúscula']];
+const EVL_STORIES=[
+  {title:'🎉 Las partes de una invitación',steps:['Saludo: «Querida Sara:»','Motivo: «Te invito a mi cumpleaños»','Cuándo: «el sábado 12 a las 5»','Dónde: «en mi casa»','Despedida y firma: «Un abrazo, Lucía»']},
+  {title:'📜 La biografía de Cervantes',steps:['Nació en Alcalá de Henares en 1547.','De joven fue soldado en la batalla de Lepanto.','Publicó «Don Quijote» en 1605.','Murió en Madrid en 1616.']},
+  {title:'🧑‍🎨 Describir un personaje',steps:['Quién es (nombre, edad)','Cómo es por fuera','Cómo es por dentro','Qué le gusta hacer','Una opinión para terminar']},
+  {title:'✍️ Cómo escribir un buen texto',steps:['Planificar: pensar qué voy a escribir','Escribir el texto','Revisar: mayúsculas, puntos y ortografía','Pasarlo a limpio']},
+  {title:'🔡 De la letra al texto',steps:['Letras','Sílabas','Palabras','Oraciones','Texto']}
+];
+const EVL_GJ=L2_J_ENT.filter(e=>e[1]!=='j'||(Array.isArray(e[3])?e[3]:L2_SETS[e[3]||'j']).includes('g')); // sin pares como jarra/garra o lejos/legos, que son palabras
+const EVL_GAMES=[
+  {id:'le_k',type:'sort',nm:'¿C, QU o K?',em:'🔑',color:'#EA580C',desc:'Clasifica cada palabra según cómo se escribe el sonido K.',n:12,how:'¿Cómo se escribe el sonido K en esta palabra?',
+    cats:[{id:'c',nm:'C (ca, co, cu)',em:'🏠',col:'#EA580C'},{id:'qu',nm:'QU (que, qui)',em:'🧀',col:'#2563EB'},{id:'k',nm:'K',em:'🐨',col:'#16A34A'}],
+    items:[...L2_K_ENT.map(e=>({t:e[0],c:e[1]==='c'?'c':'qu',x:e[0]+': '+(e[1]==='c'?'ca, co, cu → C.':'que, qui → QU.')})),...EVL_KRARE.map(w=>({t:w,c:'k',x:w+': palabra de otro idioma, se escribe con K.'}))]},
+  {id:'le_zc',type:'sort',nm:'¿Z o C?',em:'⚡',color:'#EAB308',desc:'¿Con qué letra se escribe el sonido Z en cada palabra?',n:12,how:'¿Con qué letra se escribe el sonido Z?',
+    cats:[{id:'z',nm:'Z (za, zo, zu)',em:'🦓',col:'#EAB308'},{id:'c',nm:'C (ce, ci)',em:'🔔',col:'#0EA5E9'}],
+    items:L2_Z_ENT.filter(e=>(e[1]==='z'||e[1]==='c')&&e[0]!=='cereza').map(e=>({t:e[0],c:e[1],x:e[0]+': '+(e[1]==='z'?'se escribe con Z.':'ce, ci → C.')}))},
+  {id:'le_gj',type:'sprint',nm:'¿G o J?',em:'🦒',color:'#D97706',desc:'60 segundos: ¿qué letra falta, G o J?',secs:60,star:[8,14,20],unit:' ✓',qsize:34,
+    gen:()=>{const e=EVL_GJ[Math.floor(Math.random()*EVL_GJ.length)];const pos=e[0].indexOf(e[1]);const ans=e[1]==='j'?'j':'g';return {q:e[0].slice(0,pos)+'_'+e[0].slice(pos+1),ans,opts:['g','j']};}},
+  {id:'le_rr',type:'sprint',nm:'¿R o RR?',em:'🐕',color:'#DC2626',desc:'60 segundos: ¿se escribe con r o con rr?',secs:60,star:[8,14,20],unit:' ✓',qsize:34,
+    gen:()=>{const e=L2_R_ENT[Math.floor(Math.random()*L2_R_ENT.length)];const pos=e[0].indexOf(e[1]);return {q:e[0].slice(0,pos)+'___'+e[0].slice(pos+e[1].length),ans:e[1],opts:['r','rr']};}},
+  {id:'le_may',type:'sort',nm:'Mayúscula o minúscula',em:'🔠',color:'#7C3AED',desc:'¿Esta palabra se escribe con mayúscula o con minúscula?',n:12,how:'En medio de una frase, ¿cómo se escribe?',
+    cats:[{id:'may',nm:'Mayúscula',em:'🔠',col:'#7C3AED'},{id:'min',nm:'minúscula',em:'🔡',col:'#16A34A'}],
+    items:EVL_MAY.map(([t,c,x])=>({t,c,x}))},
+  {id:'le_sin',type:'pairs',nm:'Une los sinónimos',em:'🔗',color:'#0EA5E9',desc:'Une cada palabra con su sinónimo.',n:6,how:'Toca una palabra y luego la que significa casi lo mismo.',pool:EVL_SYNP},
+  {id:'le_ant',type:'memory',nm:'Memory de antónimos',em:'🃏',color:'#8B5CF6',desc:'Encuentra cada palabra con su contrario.',n:6,pool:EVL_ANTP},
+  {id:'le_fam',type:'pairs',nm:'Familias de palabras',em:'🌳',color:'#15803D',desc:'Une cada palabra base con una palabra de su familia.',n:6,how:'Toca la palabra base y luego una palabra de su familia.',pool:FAM.map(f=>[f[0],f[1][0]])},
+  {id:'le_poli',type:'pairs',nm:'Palabras con varios significados',em:'🎭',color:'#DB2777',desc:'Une cada frase con el significado que tiene la palabra.',n:5,how:'Toca la frase y luego el significado de la palabra en esa frase.',
+    pool:PL.filter(p=>EVL_POLIW.includes(p[0])).flatMap(p=>p[1].slice(0,2).map(m=>[m[1],evlCap(m[0])]))},
+  {id:'le_sil',type:'sprint',nm:'Cuenta las sílabas',em:'👏',color:'#F59E0B',desc:'60 segundos: monosílaba, bisílaba, trisílaba o polisílaba.',secs:60,star:[8,14,20],unit:' ✓',qsize:34,
+    gen:()=>{const x=SIL_W[Math.floor(Math.random()*SIL_W.length)];return {q:x[0],ans:silKind(silN(x[1])),opts:['monosílaba','bisílaba','trisílaba','polisílaba']};}},
+  {id:'le_gen',type:'sort',nm:'¿El o la?',em:'🏷️',color:'#2563EB',desc:'Clasifica los sustantivos según su género.',n:12,how:'¿Es masculino (el) o femenino (la)?',
+    cats:[{id:'m',nm:'Masculino (el)',em:'👦',col:'#2563EB'},{id:'f',nm:'Femenino (la)',em:'👧',col:'#DB2777'}],
+    items:SUS_GEN.map(([w,g])=>({t:w,c:g,x:'Se dice «'+(g==='m'?'el':'la')+' '+w+'».'}))},
+  {id:'le_ord',type:'order',nm:'Pon en orden',em:'📖',color:'#0891B2',desc:'Ordena la invitación, la biografía, el personaje y más.',stories:()=>EVL_STORIES},
+  {id:'le_ws',type:'wordsearch',nm:'Sopa de Lengua',em:'🔎',color:'#DB2777',desc:'Encuentra 7 palabras de Lengua en la sopa de letras.',n:7,size:10,words:['queso','cebra','girasol','jirafa','guitarra','kiwi','koala','zapato','perro','sustantivo','palabra','letra','texto','familia']}
+];
+
+/* ═══════════ PACK ═══════════ */
+const EVLEN=(()=>{
+  const OR=buildOrt(),ES=buildEsc(),GR=buildGram(),VO=buildVoc();
+  const l2=(id,sec)=>Object.assign({},LEN2.modules.find(x=>x.id===id),{sec});
+  const l1=(id,sec)=>Object.assign({},LEN1.modules.find(x=>x.id===id),{sec});
+  const N=(id,nm,em,color,sec,learn,B)=>({id,nm,em,color,sec,isNew:true,learn,test:B.T,write:B.W});
+  const O='✏️ Ortografía',E='✉️ Esquemas de escritura',V='📚 Vocabulario',G='🧩 Gramática',L='📖 Comprensión lectora',R='🏆 Retos';
+  return {
+    id:'evlen',subject:'Lengua',ct:'1ª Evaluación',date:'2026-12-01',ev:true,simW:1,simT:1,
+    note:'Hecho con la hoja «Contenidos Lengua Evaluación 1 de diciembre de 2026». Reúne todo lo de los Cycle Test 1 y 2 y añade módulos de repaso mezclado: detective de ortografía, taller de escritura y lectura con textos nuevos.',
+    modules:[
+      l1('mayus',O),l2('l2_k',O),l2('l2_z',O),l2('l2_g',O),l2('l2_j',O),l2('l2_rr',O),
+      N('ev_ort','Detective de ortografía','🕵️','#DB2777',O,EVL_LEARN_ORT,OR),
+      l2('l2_esq',E),
+      N('ev_esc','Taller de escritura','✍️','#F97316',E,EVL_LEARN_ESC,ES),
+      l2('l2_sin',V),l2('l2_poli',V),l2('l2_fam',V),
+      N('ev_voc','Vocabulario en acción','📚','#0EA5E9',V,EVL_LEARN_VOC,VO),
+      l2('l2_ora',G),l2('l2_son',G),l2('l2_sil',G),l2('l2_sus',G),
+      N('ev_gram','Gramática en acción','🧩','#6366F1',G,EVL_LEARN_GRAM,GR),
+      l2('l2_lect',L),
+      {id:'ev_lect',nm:'Lee y responde: textos nuevos',em:'📚',color:'#CA8A04',sec:L,isNew:true,learn:EVL_LEARN_LECT,texts:EVL_TEXTS},
+      l2('l2_reto',R)
+    ],
+    games:EVL_GAMES
+  };
+})();
+if(typeof module!=='undefined') module.exports.EVLEN=EVLEN;
+
 /* ═══════════ CALENDARIO (del Excel «SC – Calendario Cycle Test 2026-2027») ═══════════ */
 const SUBJ={Lengua:{em:'📚',col:'#7C3AED'},'Inglés':{em:'🇬🇧',col:'#DC2626'},'Matemáticas':{em:'🔢',col:'#0EA5E9'},Science:{em:'🔬',col:'#16A34A'},Sociales:{em:'🌍',col:'#CA8A04'}};
 const CAL=[
@@ -8628,11 +9359,11 @@ const CAL=[
  {d:'2026-11-04',s:'Sociales',n:'1º CT',note:'Se hará el miércoles 4',pack:'soc1',topics:'Tema 1: rotación y traslación (día/noche, estaciones) · globo terráqueo y líneas imaginarias · globo y planisferio · continentes y océanos · elementos del mapa · Comunidades Autónomas y sus capitales · tipos de mapas · Tema 2: paisaje natural y artificial · de interior y de costa · relieve costero (cabos, golfos, penínsulas, bahías, islas y archipiélagos)'},
  {d:'2026-11-11',s:'Lengua',n:'2º CT',note:'Se hará el miércoles 11',pack:'len2',topics:'Comunicación oral: exposiciones (presentar un libro, contar un viaje), voz, mirada, postura, gestos, turnos de palabra y escucha activa · Ortografía: sonidos K, Z, G suave, J y R fuerte · Esquemas: describir un personaje, escribir una invitación y una biografía · Vocabulario: sinónimos y antónimos, palabras polisémicas, familias de palabras, individuales y colectivos · Gramática: oraciones y palabras, sonidos y letras, la sílaba, el sustantivo (género y número) · Comprensión lectora: narrativos, descriptivos, informativos e instructivos'},
  {d:'2026-11-17',s:'Inglés',n:'2º CT',note:'Martes 17',pack:'eng2',topics:'Animals: butterfly, cat, duck, goat, kangaroo, monkey, parrot, penguin, polar bear, rabbit, elephant, zebra, tiger, jaguar, crocodile, owl, ostrich, bee, giraffe, frog, spider, snake, lizard · Animal habitats (Vocabulary 1): a hive, a web, ice, a forest, a desert, an island, underground, wetlands, a nest, mud, grasslands, snow, a rainforest, a cave · Strategy: compound words · Animal traits (Vocabulary 2): pouch, fur, wings, horns, paws · Grammar 1 (cause and effect): Why…? ___ because ___. · Strategy: focus on animal adaptations'},
- {d:'2026-11-24',s:'Matemáticas',n:'Evaluación 1ª',ev:1,openDays:10,pack:'evmat',topics:'Sumas y restas con llevadas y por descomposición (0–1.000) · Recta numérica · Tablas del 2, 3, 4, 5, 8 y 10 · Multiplicar 3 cifras por 1 cifra · Contar hasta 1.000 · Ábaco y bloques base 10 · Pares e impares · Geometría: vocabulario, cuadriláteros, figuras planas y simetría · Longitud (km, m, cm) · Resolución de problemas'},
+ {d:'2026-11-24',s:'Matemáticas',n:'Evaluación 1ª',ev:1,openDays:10,pack:'evmat',topics:'Sumas y restas con llevadas y por descomposición (0–1.000) · Descomposición de números (C, D, U) · Recta numérica · Tablas del 2, 3, 4, 5, 8 y 10 · Multiplicar 3 cifras por 1 cifra · Contar hasta 1.000 · Ábaco y bloques base 10 · Pares e impares · Geometría: vocabulario, cuadriláteros, figuras planas y simetría · Longitud (km, m, cm) · Resolución de problemas'},
  {d:'2026-11-25',s:'Inglés',n:'Evaluación 1ª',ev:1,openDays:10,pack:'eveng',topics:'Unit 1 «Helping Hand»: carry, feed my pet, give my pet a bath, goldfish, hamster, help, hold hands, hug, pick up, protect, take care of my pet, teach · come home, do my homework, have a snack, make my bed, have a shower · before and after · always, usually, sometimes, never · at home vs. in school · ordenar los hechos de una historia · escribir sobre cuidar de personas o animales y la rutina diaria · Unit 5 «Animal Habitats»: cave, desert, forest, grasslands, hive, ice, island, mud, nest, rain forest, snow, underground, web, wetlands · fur, horns, pouch, tongue, wings · Why…? …because… · infinitive of purpose: animals have (trait) to… · escribir una descripción de un animal'},
  {d:'2026-11-27',s:'Sociales',n:'Evaluación 1ª',ev:1,openDays:10,pack:'evsoc',topics:'Tema 1: rotación y traslación (día y noche, estaciones) · globo terráqueo y líneas imaginarias · globo y planisferio · continentes y océanos · elementos del mapa, Comunidades Autónomas y capitales · tipos de mapas · Tema 2: paisaje natural y artificial, de interior y de costa · relieve costero (cabos, golfos, penínsulas, bahías, islas y archipiélagos) · relieve de interior: montaña (cordilleras, valles, montañas, sierras, colinas) y llanura (llanuras, mesetas, depresiones) · mapa físico de España'},
  {d:'2026-11-30',s:'Science',n:'Evaluación 1ª',ev:1,openDays:10,pack:'evsci',topics:'Unit 1: the scientific method (6 steps) · Unit 2: the vital functions (nutrition, interaction, reproduction) · living and non-living things · plants and animals · vertebrates (mammals, birds, reptiles, amphibians, fish) · invertebrates (cnidarians, worms, echinoderms, molluscs, arthropods) · how animals are born, what they eat, where they live and how they move · plants: roots, stem and leaves · the flower (stamen, pistil, corolla, calyx) and how plants reproduce · types of plants (grasses, bushes, trees)'},
- {d:'2026-12-01',s:'Lengua',n:'Evaluación 1ª',ev:1,openDays:10},
+ {d:'2026-12-01',s:'Lengua',n:'Evaluación 1ª',ev:1,openDays:10,pack:'evlen',topics:'Ortografía: sonidos K, Z, G suave, J y R fuerte, y la mayúscula · Esquemas de escritura: invitación, biografía y descripción de un personaje · Vocabulario: sinónimos y antónimos, palabras polisémicas y familias de palabras · Gramática: oraciones y palabras, sonidos y letras, la sílaba y el sustantivo (género y número) · Comprensión lectora: sentido global, ideas principales e información relevante'},
  {d:'2027-01-12',s:'Lengua',n:'3º CT'},
  {d:'2027-01-19',s:'Inglés',n:'3º CT'},
  {d:'2027-01-26',s:'Matemáticas',n:'2º CT'},
@@ -9238,7 +9969,7 @@ function gmMTTap(id){
 }
 
 /* ═══════════ ESTADO Y ALMACENAMIENTO ═══════════ */
-const APP_VERSION='2026-11-22-c';
+const APP_VERSION='2026-11-22-e';
 const LS_KEY='ct_v1';
 const DEF_SHOP=[
  {id:'r1',em:'🍦',nm:'Un helado',cost:150},
