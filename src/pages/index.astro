@@ -4,6 +4,7 @@ import Hero from '../components/home/Hero.astro';
 import Book847Section from '../components/home/Book847Section.astro';
 import SeriesIntro from '../components/home/SeriesIntro.astro';
 import BookCarousel from '../components/home/BookCarousel.astro';
+import PlaySection from '../components/home/PlaySection.astro';
 
 const lang = 'es' as const;
 ---
@@ -16,5 +17,6 @@ const lang = 'es' as const;
   <Hero lang={lang} />
   <SeriesIntro lang={lang} />
   <BookCarousel lang={lang} />
+  <PlaySection />
   <Book847Section lang={lang} />
 </BaseLayout>

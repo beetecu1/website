@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StarDecoration from '../components/common/StarDecoration.astro';
+
+const lang = 'es' as const;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const games = [
+  {
+    mission: 1,
+    tool: 'La linterna',
+    title: 'La habitación a oscuras',
+    skill: 'Mandar sobre la luz',
+    text: 'Con la linterna, el niño explora el cuarto de Daniel y descubre que las sombras que asustan son solo formas: una silla con una capa, un perro o un dragón hechos con las manos.',
+    img: '/juega/linterna/img/habitacion.webp',
+    href: '/juega/linterna/',
+  },
+  {
+    mission: 2,
+    tool: 'La llave',
+    title: 'La Llave del Castillo',
+    skill: 'Mandar sobre su espacio',
+    text: 'Tres candados, la Respiración Dragón, los ruidos de la noche y el ritual para dormir solito: «Mi cuarto es mi… ¡CASTILLO! ¡CLIC!».',
+    img: '/juega/castillo/img/puerta.webp',
+    href: '/juega/castillo/',
+  },
+  {
+    mission: 3,
+    tool: 'El lápiz',
+    title: 'El Faro de los Sueños Perdidos',
+    skill: 'Mandar sobre sus sueños',
+    text: 'Respirar juntos, subir al faro y, con el lápiz, dibujar el final de cada pesadilla. Si el sueño es tuyo, el final también.',
+    img: '/juega/faro/img/faro.webp',
+    href: '/juega/faro/',
+  },
+];
+---
+
+<BaseLayout
+  title="Juega las misiones"
+  description="Tres minijuegos gratuitos para jugar con los niños antes de dormir: la linterna, la llave y el lápiz de «La oscuridad ya no da miedo»."
+  lang={lang}
+  canonicalPath="/juega"
+>
+  <section class="relative py-12 md:py-20 overflow-hidden">
+    <StarDecoration count={16} />
+    <div class="relative z-10 max-w-6xl mx-auto px-4">
+      <p class="text-gold-500/80 text-sm font-bold text-center mb-3">El Reino de la Noche</p>
+      <h1 class="font-title text-4xl md:text-6xl font-bold text-gold-400 text-center leading-tight mb-4">
+        Juega las tres misiones
+      </h1>
+      <p class="text-night-200 text-lg text-center max-w-2xl mx-auto mb-12 leading-relaxed">
+        Tres minijuegos gratuitos, uno por libro, para jugar con vuestros hijos antes de dormir.
+        Cada uno practica la herramienta de su misión: la linterna, la llave y el lápiz.
+      </p>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        {games.map((g) => (
+          <a
+            href={`${base}${g.href}`}
+            class="group flex flex-col bg-night-800/40 border border-night-700/40 rounded-2xl overflow-hidden hover:border-gold-500/60 transition-colors"
+          >
+            <div class="aspect-square overflow-hidden">
+              <img
+                src={`${base}${g.img}`}
+                alt=""
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-5 flex flex-col gap-2 flex-1">
+              <span class="text-gold-500 text-sm font-bold">Misión {g.mission} · {g.tool}</span>
+              <h2 class="font-title text-2xl font-bold text-white leading-tight">{g.title}</h2>
+              <p class="text-night-300 text-sm font-semibold">{g.skill}</p>
+              <p class="text-night-200 leading-relaxed">{g.text}</p>
+              <span class="mt-auto pt-4">
+                <span class="inline-flex items-center justify-center w-full px-6 py-3 bg-gold-500 group-hover:bg-gold-400 text-night-950 font-bold rounded-full transition-colors">
+                  Jugar
+                </span>
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-12 bg-night-800/30 border border-night-700/30 rounded-2xl p-6 md:p-8 max-w-3xl mx-auto">
+        <h2 class="font-title text-2xl font-bold text-gold-400 mb-4">Para las familias</h2>
+        <ul class="space-y-3 text-night-200 leading-relaxed">
+          <li>Funcionan mejor en el móvil o la tablet, con la luz baja y un adulto al lado.</li>
+          <li>Cada partida dura unos cinco minutos. No hace falta registrarse y no se guarda nada.</li>
+          <li>No sustituyen al cuento: lo continúan. Jugad la misión del libro que estéis leyendo.</li>
+          <li>La Misión 2 tiene sonidos; se pueden silenciar con el botón de arriba a la derecha.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

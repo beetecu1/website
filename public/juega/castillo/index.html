@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Llave del Castillo · Misión 2 · beetecu</title>
+<meta name="description" content="Minijuego gratuito de «La oscuridad ya no da miedo»: abre los tres candados, descubre los ruidos de la noche y cierra tu castillo con la llave.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un cuento que se juega; frases cortas del libro, cálidas, para leer en voz alta.
+   IDEA: la propia Misión 2 por dentro: la puerta de los tres candados, el informe del Sargento y el ritual de la llave.
+   PICTURE: las ilustraciones del libro, grandes, a un lado del texto; los candados se abren de verdad.
+   COLOUR and TYPE: noche #040714 y #0d1538, oro #facc15, luz #fffbe6; Baloo 2 + Nunito, como beetecu.com.
+   LAYOUT: barra de progreso con los candados arriba; cada paso es una escena imagen + texto, apilada en móvil. */
+:root{color-scheme:dark;--night:#040714;--navy:#0d1538;--navy2:#141f50;--gold:#facc15;--gold2:#fde047;--star:#fffbe6;--mist:#b3c1f9;--blue:#7a94f3}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;min-height:100dvh;color:var(--star);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(1px 1px at 12% 18%,#fffbe6aa 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 12%,#fffbe6cc 50%,transparent 51%),radial-gradient(1px 1px at 64% 70%,#fffbe699 50%,transparent 51%),radial-gradient(1px 1px at 30% 86%,#fffbe688 50%,transparent 51%),radial-gradient(ellipse at 50% -10%,#141f50 0%,#040714 60%) fixed}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:800 17px/1 Nunito,system-ui,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;color:inherit}
+.btn{background:var(--gold);color:var(--night);box-shadow:0 8px 28px rgba(250,204,21,.22)}
+.btn:hover{background:var(--gold2)}.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.ghost{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,251,230,.3)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px max(16px,4vw);background:rgba(4,7,20,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(179,193,249,.12)}
+.brand{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:18px;color:var(--gold);white-space:nowrap;margin-right:auto}
+#prog{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+#prog li{width:34px;height:40px;display:grid;place-items:center;filter:grayscale(1) brightness(.55);transition:filter .5s,transform .5s}
+#prog li.on{filter:none;transform:scale(1.08)}
+#prog img{max-width:100%;max-height:100%}
+#mute{width:44px;min-height:44px;padding:0;background:rgba(179,193,249,.12)}
+@media (max-width:560px){.brand{display:none}#prog{margin-right:auto}}
+</style>
+<header class="top">
+  <a class="brand" href="/juega/" style="text-decoration:none">Misión 2 · La Llave del Castillo</a>
+  <ol id="prog" aria-label="Progreso de la misión">
+    <li data-k="escudo"><img src="img/candado-escudo.webp" alt="Candado del escudo"></li>
+    <li data-k="nariz"><img src="img/candado-nariz.webp" alt="Candado de la nariz"></li>
+    <li data-k="estrella"><img src="img/candado-estrella.webp" alt="Candado de la estrella"></li>
+    <li data-k="llave"><svg viewBox="0 0 40 40" width="30" height="30" aria-label="Llave"><circle cx="13" cy="20" r="8" fill="none" stroke="#facc15" stroke-width="4"/><path d="M21 20h15M30 20v6M35 20v5" stroke="#facc15" stroke-width="4" stroke-linecap="round"/></svg></li>
+    <li data-k="sargento"><img src="img/sargento.webp" alt="Sargento Calcetín"></li>
+  </ol>
+  <button id="mute" type="button" aria-label="Silenciar sonidos" aria-pressed="false">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path id="spk" fill="currentColor" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </button>
+</header>
+
+<style>
+#app{width:min(100%,1080px);margin:0 auto;padding:clamp(18px,4vw,48px) max(16px,4vw) 64px}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,52px);align-items:center;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pic{position:relative;display:grid;place-items:center}
+.pic img.main{width:100%;max-height:72dvh;object-fit:contain;border-radius:22px}
+.pic img.cover{object-fit:cover;aspect-ratio:1;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.kicker{color:var(--mist);font-weight:800;font-size:15px;margin:0 0 6px}
+.txt h1{font-size:clamp(34px,5vw,48px);color:var(--gold);margin-bottom:14px}
+.txt p{margin:0 0 14px}
+.say{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:clamp(22px,3vw,27px);line-height:1.25;color:var(--star);background:rgba(20,31,80,.7);border-left:4px solid var(--gold);padding:12px 18px;border-radius:0 16px 16px 0;margin:4px 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+.note{font-size:14px;color:var(--mist)}
+@media (max-width:760px){.scene{grid-template-columns:minmax(0,1fr);gap:16px}.pic img.main{max-height:34dvh}}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+/* piezas interactivas */
+.locks{display:flex;gap:clamp(10px,3vw,22px);margin:8px 0 18px}
+.lock{flex:1;max-width:120px;padding:10px 6px 8px;border-radius:18px;background:rgba(20,31,80,.6);box-shadow:inset 0 0 0 2px rgba(179,193,249,.15);display:flex;flex-direction:column;gap:6px;min-height:0}
+.lock img{width:70%;margin:0 auto}
+.lock span{font-size:14px}
+.lock.next{box-shadow:inset 0 0 0 2px var(--gold);animation:pulse 1.8s ease-in-out infinite}
+.lock.done{opacity:.5}
+.lock:disabled{opacity:.45}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px var(--gold),0 0 24px rgba(250,204,21,.35)}}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+.opt{flex-direction:column;min-height:130px;border-radius:20px;background:rgba(20,31,80,.65);box-shadow:inset 0 0 0 2px rgba(179,193,249,.18);font-size:15px;padding:12px 8px;gap:8px;line-height:1.2}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold);background:rgba(250,204,21,.12)}
+.opt svg{width:54px;height:54px}
+.answers{display:flex;flex-direction:column;gap:10px;margin:6px 0 16px;max-width:420px}
+.answers button{justify-content:flex-start;background:rgba(20,31,80,.65);box-shadow:inset 0 0 0 2px rgba(179,193,249,.18);padding:0 20px}
+.answers button.no{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.breath{display:grid;place-items:center;gap:12px;margin:10px 0 18px}
+.orb{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fde047,#f97316 55%,#9a3412);box-shadow:0 0 60px rgba(249,115,22,.45);transform:scale(.55);transition:transform 4s linear}
+.blabel{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:28px;color:var(--gold);min-height:36px}
+.bnum{font-size:15px;color:var(--mist)}
+.clic{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:30px;min-height:76px;padding:0 44px}
+.sounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+.snd{flex-direction:column;align-items:flex-start;text-align:left;min-height:104px;border-radius:20px;padding:14px 16px;background:rgba(20,31,80,.65);box-shadow:inset 0 0 0 2px rgba(179,193,249,.18);gap:6px;line-height:1.25}
+.snd b{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:clamp(17px,5vw,24px);overflow-wrap:anywhere;color:var(--gold);letter-spacing:.02em}
+.snd span{font-weight:700;font-size:15px;color:var(--mist)}
+.snd.known{box-shadow:inset 0 0 0 2px rgba(250,204,21,.6)}
+.snd.known span{color:var(--star)}
+.papa{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;background:rgba(20,31,80,.65);border-radius:20px;padding:12px;margin:0 0 18px;animation:in .5s}
+.papa img{width:120px;border-radius:14px}
+.papa p{margin:0;font-size:16px}
+.keywrap{display:grid;place-items:center;gap:10px;margin:6px 0 16px}
+.lockface{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#1e2d6f,#0d1538 70%);box-shadow:inset 0 0 0 4px rgba(250,204,21,.4),0 0 40px rgba(250,204,21,.12);display:grid;place-items:center;touch-action:none;cursor:grab;position:relative}
+.lockface svg{width:150px;height:150px;transition:transform .15s;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.lockface.done{box-shadow:inset 0 0 0 4px var(--gold),0 0 70px rgba(250,204,21,.55)}
+.chant{display:grid;gap:6px;margin:0 0 16px;font-size:18px}
+.chant b{color:var(--gold)}
+.flash{position:fixed;inset:0;background:radial-gradient(circle,#fffbe6,rgba(250,204,21,.4) 40%,transparent 70%);pointer-events:none;animation:fl .9s ease forwards;z-index:20}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.book{display:flex;flex-direction:column;gap:6px;text-align:center;font-size:13px;color:var(--mist)}
+.book img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.book b{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:15px;line-height:1.15;color:var(--star)}
+.book a{color:var(--night);background:var(--gold);border-radius:999px;font-weight:800;text-decoration:none;min-height:40px;display:grid;place-items:center;margin-top:auto}
+.book em{font-style:normal;min-height:40px;display:grid;place-items:center;border-radius:999px;background:rgba(179,193,249,.12);margin-top:auto}
+.medal{position:absolute;right:-6px;bottom:-14px;width:38%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5));animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.credit{font-size:13px;color:rgba(179,193,249,.6);margin-top:18px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const BOOKS=[
+  {img:'img/mision-1.webp',n:'Misión 1',t:'La Linterna y el Reino de la Noche',url:'https://www.amazon.es/dp/B0GV2D8BJB'},
+  {img:'img/mision-2.webp',n:'Misión 2',t:'La Llave del Castillo',url:'https://www.amazon.es/dp/B0HPW5QCZP'},
+  {img:'img/mision-3.webp',n:'Misión 3',t:'El Faro de los Sueños Perdidos',url:null}];
+const done=new Set(); let timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+function mark(k){done.add(k);document.querySelectorAll('#prog li').forEach(li=>li.classList.toggle('on',done.has(li.dataset.k)));}
+
+// ===== Sonidos hechos por la propia página (sin archivos) =====
+let ctx=null, muted=false;
+function ac(){ if(muted) return null; try{ ctx=ctx||new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state==='suspended') ctx.resume(); }catch(e){ ctx=null; } return ctx; }
+function env(g,t,a,peak,hold,r){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.setValueAtTime(peak,t+a+hold);g.gain.exponentialRampToValueAtTime(.0001,t+a+hold+r);}
+function tone(type,f0,f1,t,dur,peak){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,.005,peak,0,dur);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+dur+.05);}
+function noise(t,dur,type,freq,q,peak,a=.005){const n=Math.ceil(ctx.sampleRate*(dur+.1)),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;f.type=type;f.frequency.value=freq;f.Q.value=q;env(g,t,a,peak,0,dur);s.connect(f).connect(g).connect(ctx.destination);s.start(t);s.stop(t+dur+.1);return f;}
+const SFX={
+  clac(){const t=ctx.currentTime;noise(t,.05,'highpass',2600,.7,.5);tone('square',200,80,t,.09,.18);noise(t+.08,.05,'bandpass',1700,5,.4);},
+  clic(){const t=ctx.currentTime;noise(t,.03,'highpass',3600,.7,.6);noise(t+.1,.04,'bandpass',2600,6,.55);tone('sine',1500,1000,t+.1,.07,.14);},
+  creak(){const t=ctx.currentTime,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(115,t+.45);o.frequency.linearRampToValueAtTime(58,t+1);f.type='bandpass';f.frequency.value=900;f.Q.value=3;env(g,t,.06,.1,.6,.35);o.connect(f).connect(g).connect(ctx.destination);o.start(t);o.stop(t+1.2);},
+  tictac(){const t=ctx.currentTime;for(let i=0;i<4;i++)noise(t+i*.5,.025,'bandpass',i%2?1500:2300,8,.7);},
+  viento(){const t=ctx.currentTime,f=noise(t,2.2,'bandpass',400,1.2,.4,.6);f.frequency.setValueAtTime(330,t);f.frequency.linearRampToValueAtTime(950,t+1.1);f.frequency.linearRampToValueAtTime(360,t+2.2);},
+  clonc(){const t=ctx.currentTime;tone('triangle',190,80,t,.45,.5);tone('sine',640,600,t,.25,.16);tone('triangle',150,70,t+.38,.4,.32);},
+  ronquido(){const t=ctx.currentTime;for(let k=0;k<2;k++){const s=t+k*1.7,o=ctx.createOscillator(),f=ctx.createBiquadFilter(),tr=ctx.createGain(),l=ctx.createOscillator(),lg=ctx.createGain(),g=ctx.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(70,s);o.frequency.linearRampToValueAtTime(95,s+.9);f.type='lowpass';f.frequency.value=650;l.frequency.value=26;lg.gain.value=.5;tr.gain.value=.5;l.connect(lg).connect(tr.gain);
+    env(g,s,.6,.35,.25,.25);o.connect(f).connect(tr).connect(g).connect(ctx.destination);o.start(s);l.start(s);o.stop(s+1.2);l.stop(s+1.2);noise(s+1.05,.55,'lowpass',700,.7,.12,.15);}}
+};
+function play(n){ if(ac()) SFX[n](); }
+$('#mute').addEventListener('click',e=>{muted=!muted;e.currentTarget.setAttribute('aria-pressed',muted);e.currentTarget.setAttribute('aria-label',muted?'Activar sonidos':'Silenciar sonidos');e.currentTarget.style.opacity=muted?.5:1;});
+
+// ===== Escenas =====
+function show(pic,html,mount){
+  timers.forEach(clearTimeout); timers=[];
+  app.innerHTML=`<section class="scene"><div class="pic">${pic}</div><div class="txt">${html}</div></section>`;
+  scrollTo(0,0); if(mount) mount(); const b=app.querySelector('.txt button:not(:disabled)'); if(b) b.focus({preventScroll:true});
+}
+const img=(src,alt,cls='')=>`<img class="main ${cls}" src="img/${src}" alt="${alt}">`;
+
+function intro(){
+  show(img('solo.webp','Daniel solo en su habitación, de noche','cover'),
+  `<p class="kicker">Misión 2 · Dormir solito</p><h1>La noche sin Gabriel</h1>
+   <p>Esta noche Gabriel duerme en casa de Javi. Por primera vez, Daniel va a dormir solito. Y el cuarto se siente… grande.</p>
+   <p>Entonces brilla la escama de Flarina:</p>
+   <p class="say">«Cuando alguien que quieres no está, el silencio suena más fuerte. Pero se puede llenar… ¡con una MISIÓN!»</p>
+   <div class="row"><button class="btn" id="go">¡Acepto la misión!</button></div>`,
+  ()=>$('#go').onclick=()=>{ac();puerta();});
+}
+
+const LOCKS=[{k:'escudo',n:'Escudo'},{k:'nariz',n:'Nariz'},{k:'estrella',n:'Estrella'}];
+function puerta(){
+  const next=LOCKS.find(l=>!done.has(l.k));
+  show(img('puerta.webp','Umbrak junto a la puerta de los tres candados','cover'),
+  `<p class="kicker">El Reino de la Noche</p><h1>La puerta de los tres candados</h1>
+   <p>Umbrak espera junto a una puerta enorme de metal oscuro. Tiene tres candados, cada uno con un dibujo. Para abrirla hay que superar tres pruebas.</p>
+   <div class="locks">${LOCKS.map(l=>`<button class="lock ${done.has(l.k)?'done':''} ${next&&next.k===l.k?'next':''}" data-k="${l.k}" ${next&&next.k===l.k?'':'disabled'}><img src="img/candado-${l.k}.webp" alt=""><span>${done.has(l.k)?'¡Abierto!':l.n}</span></button>`).join('')}</div>
+   <p class="note">Los candados se abren en orden: primero el escudo.</p>`,
+  ()=>app.querySelectorAll('.lock:not(:disabled)').forEach(b=>b.onclick=()=>({escudo,nariz,estrella})[b.dataset.k]()));
+}
+
+function escudo(){
+  const O=[{k:'escudito',t:'Un escudito pequeño',svg:'<svg viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10z" fill="#facc15"/><path d="M24 10l10 4v8c0 7-4 12-10 15" fill="none" stroke="#fffbe6" stroke-width="3" opacity=".6"/></svg>'},
+           {k:'lucecita',t:'Una lucecita azul',svg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#7a94f3" opacity=".25"/><circle cx="24" cy="24" r="11" fill="#b3c1f9"/><circle cx="21" cy="21" r="4" fill="#fffbe6"/></svg>'},
+           {k:'mantita',t:'Una mantita suave',svg:'<svg viewBox="0 0 48 48"><path d="M6 14q18-8 36 0v22q-18 8-36 0z" fill="#e8806b"/><path d="M6 22q18-8 36 0M6 30q18-8 36 0" stroke="#fffbe6" stroke-width="2.5" fill="none" opacity=".55"/></svg>'}];
+  const pick=new Set();
+  show(img('candado-escudo.webp','Candado del escudo'),
+  `<p class="kicker">Prueba uno</p><h1>El escudo</h1>
+   <p>Aparecen tres cosas. Elige las <b>dos</b> que quieras llevarte para esta noche.</p>
+   <div class="opts">${O.map(o=>`<button class="opt" aria-pressed="false" data-k="${o.k}">${o.svg}${o.t}</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="ok" disabled>Elegir estas dos</button></div>`,
+  ()=>{
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+      if(pick.has(k)) pick.delete(k); else{ if(pick.size===2) return; pick.add(k);}
+      b.setAttribute('aria-pressed',pick.has(k)); $('#ok').disabled=pick.size!==2;});
+    $('#ok').onclick=()=>{ play('clac'); mark('escudo');
+      const names=[...pick].map(k=>O.find(o=>o.k===k).t.toLowerCase());
+      show(img('escudo.webp','El candado del escudo, abierto'),
+      `<p class="kicker">«¡CLAC!»</p><h1>Prueba uno: ¡completada!</h1>
+       <p>Te llevas ${names[0]} y ${names[1]}. Daniel eligió la lucecita y el escudo: luz para ver y escudo para protegerse.</p>
+       <p class="note">Cualquier elección vale. Lo importante es que la eliges tú.</p>
+       <div class="row"><button class="btn" id="n">Volver a la puerta</button></div>`,()=>$('#n').onclick=puerta);};
+  });
+}
+
+function nariz(){
+  show(img('candado-nariz.webp','Candado de la nariz'),
+  `<p class="kicker">Prueba dos</p><h1>La nariz</h1>
+   <p>Esta se abre con una adivinanza. Umbrak habla despacio:</p>
+   <p class="say">No se ve, pero te calma. Entra por tu nariz… y sale llevándose lo que sobra. ¿Qué es?</p>
+   <div class="answers"><button data-a="0">El viento</button><button data-a="1">La respiración</button><button data-a="0">Un olor a galletas</button></div>
+   <p class="note" id="h"></p>`,
+  ()=>app.querySelectorAll('.answers button').forEach(b=>b.onclick=()=>{
+    if(b.dataset.a==='1') return dragon();
+    b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+    $('#h').textContent='Casi… Piensa en algo que haces todo el rato, sin darte cuenta, ahora mismo también.';
+  }));
+}
+function dragon(){
+  show(img('nariz.webp','Daniel se toca la nariz junto al candado'),
+  `<p class="kicker">¡LA RESPIRACIÓN!</p><h1>Respiración Dragón</h1>
+   <p>Antes de abrir el candado, la practicamos. Dos veces, como en el libro: coge aire en 4, aguanta 2 y echa el fuego en 6.</p>
+   <div class="breath"><div class="orb" id="orb"></div><div class="blabel" id="bl">¿Preparado?</div><div class="bnum" id="bn"></div></div>
+   <div class="row"><button class="btn" id="st">Empezar</button></div>`,
+  ()=>$('#st').onclick=e=>{e.currentTarget.disabled=true;
+    const orb=$('#orb'),bl=$('#bl'),bn=$('#bn');
+    const phases=[['Coge aire por la nariz…',4,1],['Aguanta…',2,1],['Echa el fuego, despacio…',6,.55]];
+    let t=0;
+    for(let r=0;r<2;r++) for(const [lab,sec,sc] of phases){
+      const at=t; later(()=>{bl.textContent=lab;orb.style.transitionDuration=sec+'s';orb.style.transform=`scale(${sc})`;
+        for(let i=0;i<sec;i++) later(()=>bn.textContent=`${i+1} · vuelta ${r+1} de 2`, i*1000);},at*1000); t+=sec; }
+    later(()=>{ play('clac'); mark('nariz');
+      show(img('nariz.webp','El candado de la nariz, abierto'),
+      `<p class="kicker">«¡CLAC!»</p><h1>Prueba dos: ¡completada!</h1>
+       <p>La respiración no se ve, pero calma. Esta noche, si el cuarto se siente grande, ya sabes qué hacer: respiración dragón.</p>
+       <div class="row"><button class="btn" id="n">Volver a la puerta</button></div>`,()=>$('#n').onclick=puerta);}, t*1000+400);
+  });
+}
+
+function estrella(){
+  show(img('candado-estrella.webp','Candado de la estrella'),
+  `<p class="kicker">Prueba tres</p><h1>La estrella</h1>
+   <p>Umbrak mira el último candado: «Esta es la más importante. Se abre con tu FRASE DE PODER: las palabras que cierran tu castillo».</p>
+   <p class="say">Mi cuarto es mi castillo. ¡CLIC!</p>
+   <p>Respira hondo y dila en voz alta, con voz clara. Al llegar al «¡CLIC!», pulsa el botón.</p>
+   <div class="row"><button class="btn clic" id="c">¡CLIC!</button></div>`,
+  ()=>$('#c').onclick=()=>{ play('clic'); mark('estrella'); flash(); later(()=>play('creak'),350);
+    later(llave,1100);});
+}
+
+function llave(){
+  mark('llave');
+  show(img('llave.webp','Umbrak entrega la Llave del Castillo a Daniel','cover'),
+  `<p class="kicker">La puerta se abre</p><h1>La Llave del Castillo</h1>
+   <p>Dentro había una caja de herramientas. Con cinta dorada y la pintura azul de la calma, Daniel arregló el Gran Farol, y todo el reino se llenó de luz dorada.</p>
+   <p>Entonces Umbrak metió una garra en su sombra y sacó… ¡una llave!</p>
+   <p class="say">«Esta es la Llave del Castillo. Para cerrar tu castillo cada noche».</p>
+   <div class="row"><button class="btn" id="n">Volver a casa con la llave</button></div>`,()=>$('#n').onclick=informe);
+}
+
+function informe(){
+  const S=[{k:'tictac',w:'TIC-TAC',a:'El reloj de siempre.'},{k:'viento',w:'SHHHHH',a:'El viento en la ventana.'},
+           {k:'clonc',w:'CLONC',a:'La tubería, que hace ruido de noche.'},{k:'ronquido',w:'BRRROOONK',a:'¿Un monstruo? Vamos a comprobarlo…'}];
+  const known=new Set();
+  show(img('sargento.webp','El Sargento Calcetín, muy serio'),
+  `<p class="kicker">Cuento 2</p><h1>El informe del Sargento Calcetín</h1>
+   <p id="lead">De vuelta en el cuarto, la casa hace ruidos. El Sargento Calcetín vigila desde la mesita. Toca cada ruido, escúchalo bien… y descubre qué es.</p>
+   <div class="sounds">${S.map(s=>`<button class="snd" data-k="${s.k}"><b>${s.w}</b><span>¿Qué será? Toca para escuchar</span></button>`).join('')}</div>
+   <div id="papa"></div>
+   <div class="row"><button class="btn" id="n" disabled>Cerrar el castillo</button></div>`,
+  ()=>{ app.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{const s=S.find(x=>x.k===b.dataset.k);
+    play(s.k); b.querySelector('span').textContent='Escucha bien…';
+    later(()=>{ b.querySelector('span').textContent=s.a; b.classList.add('known'); known.add(s.k);
+      if(s.k==='ronquido') $('#papa').innerHTML=`<div class="papa"><img src="img/papa.webp" alt="Papá dormido en el sofá, roncando"><p><b>¡ERA PAPÁ!</b> Dormido en el sofá, con el mando en una mano. Estaba RONCANDO. Nivel de peligro: <b>cero</b>.</p></div>`;
+      if(known.size===S.length){ mark('sargento'); $('#n').disabled=false; $('#lead').textContent='Los ruidos raros casi siempre tienen una explicación. Calmarse. Escuchar bien. Comprobar.'; }
+    }, s.k==='ronquido'?3300:s.k==='viento'?2200:1700);
+  }); $('#n').onclick=ritual; });
+}
+
+function ritual(){
+  show(img('mesita.webp','La llave del castillo en la mesita de noche'),
+  `<p class="kicker">Cada noche</p><h1>Cierra tu castillo</h1>
+   <div class="chant"><div><b>Adulto:</b> «Mi cuarto es mi…»</div><div><b>Niño:</b> «¡CASTILLO!»</div><div><b>Juntos:</b> «¡CLIC!» y se gira la llave</div></div>
+   <div class="keywrap"><div class="lockface" id="lf" role="slider" aria-label="Gira la llave" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" tabindex="0">
+     <svg viewBox="0 0 100 100" id="key" aria-hidden="true"><circle cx="30" cy="50" r="16" fill="none" stroke="#facc15" stroke-width="8"/><circle cx="30" cy="50" r="5" fill="#fde047"/><path d="M46 50h44M78 50v13M88 50v10" stroke="#facc15" stroke-width="8" stroke-linecap="round"/></svg>
+   </div><span class="note">Gira la llave con el dedo</span></div>
+   <div class="row"><button class="ghost" id="tap">O pulsa aquí para girarla</button></div>`,
+  ()=>{
+    const lf=$('#lf'),key=$('#key'); let ang=0,start=null,doneK=false;
+    const set=a=>{ang=Math.max(0,Math.min(90,a));key.style.transform=`rotate(${ang}deg)`;lf.setAttribute('aria-valuenow',Math.round(ang)); if(ang>=85&&!doneK){doneK=true;finish();}};
+    const angle=e=>{const r=lf.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI;};
+    lf.addEventListener('pointerdown',e=>{lf.setPointerCapture(e.pointerId);start=angle(e)-ang;});
+    lf.addEventListener('pointermove',e=>{if(start===null)return;let a=angle(e)-start;if(a<-180)a+=360;set(a);});
+    const up=()=>{start=null;if(!doneK)set(0);}; lf.addEventListener('pointerup',up); lf.addEventListener('pointercancel',up);
+    lf.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){set(ang+30);e.preventDefault();}});
+    $('#tap').onclick=()=>{key.style.transition='transform .6s';set(90);};
+    function finish(){ lf.classList.add('done'); play('clic'); flash(); later(final,1000); }
+  });
+}
+
+function final(){
+  show(`${img('castillo.webp','Daniel duerme tranquilo en su castillo, con el Sargento Calcetín de guardia')}<img class="medal" src="img/medalla.webp" alt="Medalla: Misión 2 cumplida">`,
+  `<p class="kicker">Informe del Sargento: castillo cerrado</p><h1>¡Misión 2 cumplida!</h1>
+   <p>Daniel se metió en la cama. La habitación ya no se sentía vacía. Se sentía perfecta. <b>Su</b> castillo.</p>
+   <p class="note">Repetid el ritual cada noche, aunque parezca que ya no hace falta: la repetición no aburre al cerebro, lo calma.</p>
+   <div class="shelf">${BOOKS.map(b=>`<div class="book"><img src="${b.img}" alt="Portada de ${b.n}"><span>${b.n}</span><b>${b.t}</b>${b.url?`<a href="${b.url}">Ver en Amazon</a>`:'<em>Muy pronto</em>'}</div>`).join('')}</div>
+   <div class="row"><button class="btn" id="again">Volver a empezar</button><a class="ghost" href="/juega/faro/" style="min-height:48px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;color:var(--star);text-decoration:none;font-weight:800">Misión 3: el faro →</a></div>
+   <p class="credit"><a href="/juega/" style="color:inherit">Todas las misiones</a> · <a href="/" style="color:inherit">beetecu.com</a> · Ilustraciones de la colección, creadas con ayuda de inteligencia artificial</p>`,
+  ()=>$('#again').onclick=()=>{done.clear();document.querySelectorAll('#prog li').forEach(li=>li.classList.remove('on'));intro();});
+}
+
+function flash(){const f=document.createElement('div');f.className='flash';document.body.appendChild(f);setTimeout(()=>f.remove(),950);}
+intro();
+}
+</script>
+</body>
+</html>

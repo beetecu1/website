@@ -1,0 +1,40 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const items = [
+  { n: 1, title: 'La habitación a oscuras', img: '/juega/linterna/img/habitacion.webp', href: '/juega/linterna/' },
+  { n: 2, title: 'La Llave del Castillo', img: '/juega/castillo/img/puerta.webp', href: '/juega/castillo/' },
+  { n: 3, title: 'El Faro de los Sueños Perdidos', img: '/juega/faro/img/faro.webp', href: '/juega/faro/' },
+];
+---
+
+<section class="py-16 md:py-24 bg-gradient-to-b from-night-950 via-night-900 to-night-950">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <p class="text-gold-500/80 text-sm font-bold mb-3">Nuevo · Minijuegos gratuitos</p>
+      <h2 class="font-title text-3xl md:text-4xl font-bold text-gold-400 mb-4">Juega en el Reino de la Noche</h2>
+      <p class="text-lg text-night-200 leading-relaxed">
+        Una misión interactiva por libro para jugar juntos antes de dormir: encender la linterna,
+        girar la llave del castillo y dibujar el final de una pesadilla.
+      </p>
+    </div>
+    <div class="grid grid-cols-3 gap-3 md:gap-6">
+      {items.map((it) => (
+        <a href={`${base}${it.href}`} class="group block text-center">
+          <div class="aspect-square rounded-2xl overflow-hidden border border-night-700/40 group-hover:border-gold-500/60 transition-colors">
+            <img src={`${base}${it.img}`} alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+          </div>
+          <p class="mt-2 text-xs md:text-sm text-gold-500 font-bold">Misión {it.n}</p>
+          <p class="font-title text-sm md:text-lg font-bold text-white leading-tight">{it.title}</p>
+        </a>
+      ))}
+    </div>
+    <div class="text-center mt-10">
+      <a
+        href={`${base}/juega`}
+        class="inline-block px-8 py-4 bg-gold-500 hover:bg-gold-400 text-night-950 font-bold text-lg rounded-full transition-colors shadow-lg shadow-gold-500/20"
+      >
+        Ver los minijuegos
+      </a>
+    </div>
+  </div>
+</section>

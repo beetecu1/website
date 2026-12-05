@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La habitación a oscuras · Misión 1 · beetecu</title>
+<meta name="description" content="Minijuego gratuito de «La oscuridad ya no da miedo»: enciende la linterna, explora el cuarto de Daniel y descubre las seis sombras escondidas.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierna y juguetona, de hora de dormir; poco texto, mucha atmósfera.
+   IDEA: una linterna de verdad explorando un cuarto a oscuras (Misión 1).
+   PICTURE: la propia habitación de Daniel, a pantalla completa, revelada por el haz.
+   COLOUR and TYPE: noche #040714, oro #facc15, luz de estrella #fffbe6; Baloo 2 + Nunito, como beetecu.com.
+   LAYOUT: escenario a pantalla completa, marcador arriba, tarjetas centradas encima. */
+:root{color-scheme:dark;--night:#040714;--navy:#0d1538;--navy2:#141f50;--gold:#facc15;--gold2:#fde047;--star:#fffbe6;--mist:#b3c1f9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--night);color:var(--star);font:17px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+h1,h2,h3{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,a.btn{font:700 17px/1 Nunito,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn-gold{background:var(--gold);color:var(--night);box-shadow:0 8px 30px rgba(250,204,21,.25)}
+.btn-gold:hover{background:var(--gold2)}
+.btn-ghost{background:transparent;color:var(--star);box-shadow:inset 0 0 0 2px rgba(255,251,230,.35)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:none}
+#scene{position:absolute;left:0;top:0;background:url(img/habitacion.webp) center/100% 100% no-repeat;filter:brightness(1.35) saturate(1.1);will-change:transform}
+#dark{position:absolute;inset:0;pointer-events:none;--x:50vw;--y:50vh;--r:0px;
+  background:radial-gradient(circle var(--r) at var(--x) var(--y),rgba(255,214,150,.08) 0%,rgba(4,7,20,.04) 58%,rgba(4,7,20,.9) 90%,rgba(4,7,20,.985) 100%)}
+.spot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;--p:0}
+.spot svg{width:100%;height:100%;filter:drop-shadow(0 0 8px rgba(253,224,71,.9));animation:tw 2.4s ease-in-out infinite}
+.spot::after{content:"";position:absolute;inset:-12px;border-radius:50%;
+  background:conic-gradient(var(--gold2) calc(var(--p)*1turn),transparent 0);
+  -webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);opacity:.95}
+.spot.found{display:none}
+@keyframes tw{0%,100%{transform:scale(.82);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+</style>
+<main id="stage" aria-label="Habitación a oscuras">
+  <div id="scene"></div>
+  <div id="dark"></div>
+</main>
+
+<style>
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(16px,3vw);pointer-events:none;z-index:5}
+#hud>*{pointer-events:auto}
+#count{display:flex;align-items:center;gap:10px;background:rgba(13,21,56,.72);backdrop-filter:blur(6px);padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px}
+#stars{display:flex;gap:3px}
+#stars i{width:16px;height:16px;background:rgba(179,193,249,.35);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+#stars i.on{background:var(--gold)}
+#books-link{color:var(--mist);font-size:15px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;background:none;min-height:44px;padding:0 4px}
+#hint{position:fixed;left:50%;bottom:max(22px,4vh);transform:translateX(-50%);width:min(92vw,460px);text-align:center;background:rgba(13,21,56,.82);backdrop-filter:blur(6px);padding:12px 18px;border-radius:18px;font-size:15px;transition:opacity .6s;z-index:5;pointer-events:none}
+</style>
+<header id="hud" class="hide">
+  <div id="count" aria-hidden="true"><span>Sombras</span><span id="stars"></span><span id="num">0/6</span></div>
+  <button id="books-link" type="button">Ver los libros</button>
+</header>
+<p id="hint" class="hide"></p>
+<p id="live" class="sr" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+
+<style>
+.veil{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;overflow:auto}
+#intro{background:radial-gradient(ellipse at 50% 35%,#0d1538 0%,#040714 70%)}
+.intro-in{max-width:520px;text-align:center}
+#intro h1{font-size:clamp(40px,8vw,64px);color:var(--gold);margin-bottom:14px}
+#intro p{color:var(--mist);font-size:18px;margin:0 0 28px}
+#intro small{display:block;margin-top:22px;color:rgba(179,193,249,.7);font-size:14px}
+.moon{width:74px;height:74px;margin:0 auto 22px;border-radius:50%;box-shadow:inset -18px 6px 0 0 var(--star);filter:drop-shadow(0 0 18px rgba(255,251,230,.45));transform:rotate(-20deg)}
+#closed .when{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:30px;color:var(--gold);margin:6px 0 24px}
+</style>
+<section id="intro" class="veil">
+  <div class="intro-in">
+    <div class="moon" aria-hidden="true"></div>
+    <h1>La habitación a oscuras</h1>
+    <p>Es de noche en el cuarto de Daniel. Hay seis sombras escondidas. ¿Te atreves a encontrarlas?</p>
+    <button id="go" class="btn-gold" type="button">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10l-1.5 6h-7zM8.6 9.5h6.8L14 21a1.5 1.5 0 0 1-1.5 1h-1A1.5 1.5 0 0 1 10 21z"/></svg>
+      Encender la linterna
+    </button>
+    <small>Una aventura de «La oscuridad ya no da miedo»</small>
+  </div>
+</section>
+
+<section id="closed" class="veil hide" style="background:radial-gradient(ellipse at 50% 35%,#0d1538 0%,#040714 70%)">
+  <div class="intro-in">
+    <div class="moon" aria-hidden="true"></div>
+    <h1 style="font-size:clamp(34px,7vw,52px);color:var(--gold);margin-bottom:12px">El Reino de la Noche está cerrado</h1>
+    <p style="color:var(--mist);margin:0">Solo abre a la hora de dormir, de 20:00 a 21:30.</p>
+    <p class="when" id="when"></p>
+    <button id="enter-anyway" class="btn-ghost" type="button">Entrar igualmente</button>
+  </div>
+</section>
+
+<style>
+#card{background:rgba(4,7,20,.72);backdrop-filter:blur(3px)}
+.card{width:min(100%,430px);background:linear-gradient(180deg,var(--navy2),var(--navy));border:2px solid rgba(250,204,21,.45);border-radius:26px;padding:18px 18px 22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.card img{width:100%;max-height:38dvh;object-fit:cover;border-radius:18px;display:block}
+.card h2{font-size:clamp(28px,6vw,34px);color:var(--gold);margin:16px 0 8px}
+.card p{margin:0 0 10px}
+.card .aside{color:var(--mist);font-size:15px;margin-bottom:18px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+</style>
+<section id="card" class="veil hide" role="dialog" aria-modal="true" aria-labelledby="card-t">
+  <div class="card">
+    <img id="card-img" alt="">
+    <h2 id="card-t"></h2>
+    <p id="card-p"></p>
+    <p class="aside" id="card-a"></p>
+    <button id="card-ok" class="btn-gold" type="button">Seguir buscando</button>
+  </div>
+</section>
+
+<style>
+#final{background:radial-gradient(ellipse at 50% 0%,#141f50 0%,#040714 65%);place-items:start center}
+.fin{width:min(100%,880px);text-align:center;padding:28px 0 40px}
+.fin .medal{width:min(46vw,190px);display:block;margin:0 auto 8px;filter:drop-shadow(0 10px 30px rgba(250,204,21,.25))}
+.fin h2{font-size:clamp(36px,7vw,52px);color:var(--gold);margin-bottom:10px}
+.fin>p{max-width:560px;margin:0 auto 30px;color:var(--mist)}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2.5vw,24px);margin-bottom:30px}
+.book{display:flex;flex-direction:column;gap:8px;text-align:center}
+.book img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.book b{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:clamp(14px,2.4vw,19px);line-height:1.15;color:var(--star)}
+.book span{font-size:13px;color:var(--mist)}
+.book a,.book em{margin-top:auto;font-size:14px;min-height:44px;padding:0 10px;font-style:normal}
+.book em{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:rgba(179,193,249,.12);color:var(--mist)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.credit{margin-top:26px;font-size:13px;color:rgba(179,193,249,.6)}
+@media (max-width:600px){.book a,.book em{font-size:13px;padding:0 6px}}
+</style>
+<section id="final" class="veil hide" aria-labelledby="fin-t">
+  <div class="fin">
+    <img class="medal" id="medal" src="img/medallon.webp" alt="Medalla: Misión 1 cumplida">
+    <h2 id="fin-t">¡Misión cumplida!</h2>
+    <p id="fin-p">Has encontrado las seis sombras. Ahora conoces el secreto de Daniel y Gabriel: cuando enciendes la luz y miras bien, la oscuridad ya no da miedo.</p>
+    <div class="shelf" id="shelf"></div>
+    <div class="actions">
+      <button id="again" class="btn-gold" type="button">Volver a jugar</button>
+      <a class="btn btn-ghost" href="/juega/castillo/">Misión 2: la llave →</a>
+    </div>
+    <p class="credit"><a href="/juega/" style="color:inherit">Todas las misiones</a> · <a href="/" style="color:inherit">beetecu.com</a> · Ilustraciones de la colección, creadas con ayuda de inteligencia artificial</p>
+  </div>
+</section>
+
+<script>
+{
+// ===== Ajustes =====
+const HORARIO = {activo:false, abre:'20:00', cierra:'21:30'}; // pon activo:true para abrir solo a la hora de dormir (o añade #horario a la dirección)
+const IMG_W = 1536, IMG_H = 1024, DWELL = 800;
+const SPOTS = [
+  {id:'silla', x:.17, y:.30, img:'img/mision-1.webp', t:'¿Un monstruo en la pared?', p:'¡Qué va! Es la sombra de la silla con los cascos y la capa amarilla. Las sombras no son cosas malas: son formas que cambian cuando mueves la luz.', a:'Así empieza la Misión 1.'},
+  {id:'perro', x:.46, y:.82, img:'img/sombra-perro.webp', t:'¡Un perro en la pared!', p:'No es un perro de verdad: es una mano. Ponla de lado, levanta el pulgar como si fuera una oreja y mueve el meñique para abrir la boca.', a:'Pruébalo esta noche en la pared de tu cuarto.'},
+  {id:'pajaro', x:.63, y:.22, img:'img/sombra-pajaro.webp', t:'¡Un pájaro en la ventana!', p:'Cruza las manos por las muñecas, engancha los pulgares y mueve los dedos como si fueran alas.', a:'Cuanto más cerca de la luz, más grande vuela.'},
+  {id:'caracol', x:.53, y:.60, img:'img/sombra-caracol.webp', t:'Un caracol sin prisa', p:'Cierra una mano en un puño: es la concha. Pon la otra mano detrás, con dos dedos estirados hacia arriba: son las antenas.', a:'Muévelo despacio, como un caracol de verdad.'},
+  {id:'dragon', x:.91, y:.13, img:'img/sombra-dragon.webp', t:'¡Un dragón, como Flarina!', p:'Pon una mano encima de la otra, con los dedos estirados. Abre y cierra las manos como una boca… ¡y que eche fuego!', a:'Flarina es la dragoncita mensajera del Reino de la Noche.'},
+  {id:'unicornio', x:.07, y:.88, img:'img/sombra-unicornio.webp', t:'¡Un unicornio!', p:'Pon la mano de lado, dobla los dedos y estira el índice hacia delante: ese es el cuerno.', a:'Las sombras pueden ser lo que tú quieras.'},
+];
+const BOOKS = [
+  {img:'img/mision-1.webp', n:'Misión 1', t:'La Linterna y el Reino de la Noche', url:'https://www.amazon.es/dp/B0GV2D8BJB'},
+  {img:'img/mision-2.webp', n:'Misión 2', t:'La Llave del Castillo', url:'https://www.amazon.es/dp/B0HPW5QCZP'},
+  {img:'img/mision-3.webp', n:'Misión 3', t:'El Faro de los Sueños Perdidos', url:null},
+];
+
+// ===== Elementos =====
+const $ = id => document.getElementById(id);
+const stage=$('stage'), scene=$('scene'), dark=$('dark'), hud=$('hud'), hint=$('hint'), live=$('live');
+const touchy = matchMedia('(pointer:coarse)').matches;
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fde047" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z"/></svg>';
+scene.innerHTML = SPOTS.map(s=>`<div class="spot" id="s-${s.id}" style="left:${s.x*100}%;top:${s.y*100}%">${STAR}</div>`).join('');
+$('stars').innerHTML = SPOTS.map(()=>'<i></i>').join('');
+$('shelf').innerHTML = BOOKS.map(b=>`<div class="book"><img src="${b.img}" alt="Portada de ${b.n}: ${b.t}"><span>${b.n}</span><b>${b.t}</b>${b.url?`<a class="btn btn-gold" href="${b.url}">Ver en Amazon</a>`:'<em>Muy pronto</em>'}</div>`).join('');
+
+// ===== Estado =====
+let on=false, paused=true, R=0, Rtarget=0, sw=0, sh=0;
+const tgt={x:innerWidth/2,y:innerHeight/2}, cur={...tgt};
+const found=new Set(); let dwell={id:null,t:0};
+
+function layout(){
+  const vw=innerWidth, vh=innerHeight, k=Math.max(vw/IMG_W, vh/IMG_H);
+  sw=IMG_W*k; sh=IMG_H*k;
+  scene.style.width=sw+'px'; scene.style.height=sh+'px';
+  Rtarget=Math.max(115, Math.min(240, Math.min(vw,vh)*.3));
+  if(on && !paused) R=Rtarget;
+}
+addEventListener('resize', layout); layout();
+
+function aim(e){
+  tgt.x=e.clientX; tgt.y=e.clientY-(e.pointerType==='touch'?72:0);
+}
+stage.addEventListener('pointermove', aim);
+stage.addEventListener('pointerdown', aim);
+addEventListener('keydown', e=>{
+  const step=Math.min(innerWidth,innerHeight)*.06, m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(m && on && !paused){ tgt.x=Math.max(0,Math.min(innerWidth,tgt.x+m[0]*step)); tgt.y=Math.max(0,Math.min(innerHeight,tgt.y+m[1]*step)); e.preventDefault(); }
+  if(e.key==='Escape' && !$('card').classList.contains('hide')) closeCard();
+});
+
+function frame(now){
+  const ease = reduce?1:.22;
+  cur.x+=(tgt.x-cur.x)*ease; cur.y+=(tgt.y-cur.y)*ease;
+  const vw=innerWidth, vh=innerHeight;
+  const fx=Math.max(0,Math.min(1,cur.x/vw)), fy=Math.max(0,Math.min(1,cur.y/vh));
+  const ox=(sw-vw)*fx, oy=(sh-vh)*fy;
+  scene.style.transform=`translate(${-ox}px,${-oy}px)`;
+  dark.style.setProperty('--x',cur.x+'px'); dark.style.setProperty('--y',cur.y+'px'); dark.style.setProperty('--r',R+'px');
+  if(on && !paused){
+    let near=null;
+    for(const s of SPOTS){ if(found.has(s.id)) continue;
+      const d=Math.hypot(s.x*sw-ox-cur.x, s.y*sh-oy-cur.y);
+      if(d<R*.42){ near=s; break; } }
+    if(!near){ if(dwell.id) $('s-'+dwell.id).style.setProperty('--p',0); dwell={id:null,t:0}; }
+    else{
+      if(dwell.id!==near.id){ if(dwell.id) $('s-'+dwell.id).style.setProperty('--p',0); dwell={id:near.id,t:now}; }
+      const p=Math.min(1,(now-dwell.t)/DWELL);
+      $('s-'+near.id).style.setProperty('--p',p);
+      if(p>=1) discover(near);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function lightOn(){
+  $('intro').classList.add('hide'); $('closed').classList.add('hide');
+  hud.classList.remove('hide'); on=true; paused=false;
+  if(reduce){ R=Rtarget; }
+  else{ const seq=[.25,0,.55,.15,.8,.6,1]; seq.forEach((f,i)=>setTimeout(()=>R=Rtarget*f, i*90)); }
+  hint.textContent = touchy ? 'Mueve el dedo por la pantalla. Cuando veas una estrella, déjala un momento en la luz.' : 'Mueve el ratón para alumbrar. Cuando veas una estrella, déjala un momento en la luz.';
+  hint.classList.remove('hide'); hint.style.opacity=1;
+  setTimeout(()=>hint.style.opacity=0, 7000);
+}
+
+function discover(s){
+  found.add(s.id); paused=true; dwell={id:null,t:0};
+  $('s-'+s.id).classList.add('found');
+  [...$('stars').children].forEach((el,i)=>el.classList.toggle('on', i<found.size));
+  $('num').textContent=`${found.size}/${SPOTS.length}`;
+  hint.style.opacity=0;
+  $('card-img').src=s.img; $('card-img').alt=s.t;
+  $('card-t').textContent=s.t; $('card-p').textContent=s.p; $('card-a').textContent=s.a;
+  $('card-ok').textContent = found.size===SPOTS.length ? '¡Las tengo todas!' : 'Seguir buscando';
+  live.textContent=`${s.t} Llevas ${found.size} de ${SPOTS.length}.`;
+  $('card').classList.remove('hide'); $('card-ok').focus({preventScroll:true});
+}
+function closeCard(){
+  $('card').classList.add('hide');
+  if(found.size===SPOTS.length) showFinal(true); else paused=false;
+}
+function showFinal(done){
+  paused=true;
+  $('medal').classList.toggle('hide', !done);
+  $('fin-t').textContent = done ? '¡Misión cumplida!' : 'La oscuridad ya no da miedo';
+  $('fin-p').textContent = done ? 'Has encontrado las seis sombras. Ahora conoces el secreto de Daniel y Gabriel: cuando enciendes la luz y miras bien, la oscuridad ya no da miedo. Si una sombra te asusta, di la frase: «Es una sombra. Es un dibujo. Yo mando con la luz».'
+    : 'Una colección de cuentos con misiones para que los niños de 3 a 7 años pierdan el miedo a la oscuridad, jugando con sus padres.';
+  $('again').textContent = done ? 'Volver a jugar' : 'Volver a la habitación';
+  $('final').classList.remove('hide'); $('final').scrollTop=0; $('again').focus({preventScroll:true});
+}
+function restart(){
+  $('final').classList.add('hide');
+  if(found.size===SPOTS.length){ found.clear(); SPOTS.forEach(s=>{const el=$('s-'+s.id); el.classList.remove('found'); el.style.setProperty('--p',0);});
+    [...$('stars').children].forEach(el=>el.classList.remove('on')); $('num').textContent=`0/${SPOTS.length}`; }
+  if(on) paused=false; else $('intro').classList.remove('hide');
+}
+
+$('go').addEventListener('click', lightOn);
+$('card-ok').addEventListener('click', closeCard);
+$('books-link').addEventListener('click', ()=>showFinal(false));
+$('again').addEventListener('click', restart);
+$('enter-anyway').addEventListener('click', ()=>{ $('closed').classList.add('hide'); $('intro').classList.remove('hide'); $('go').focus(); });
+
+// ===== Modo hora de dormir =====
+function mins(hm){ const [h,m]=hm.split(':').map(Number); return h*60+m; }
+if(HORARIO.activo || location.hash==='#horario'){
+  const d=new Date(), now=d.getHours()*60+d.getMinutes(), a=mins(HORARIO.abre), c=mins(HORARIO.cierra);
+  if(now<a || now>=c){
+    let wait=(a-now+1440)%1440, h=Math.floor(wait/60), m=wait%60;
+    $('when').textContent = `Vuelve dentro de ${h?h+' h ':''}${m} min`;
+    $('intro').classList.add('hide'); $('closed').classList.remove('hide');
+  }
+}
+}
+</script>
+</body>
+</html>

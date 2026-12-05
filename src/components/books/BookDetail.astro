@@ -15,6 +15,12 @@ const { book, lang, hideMaterials = false } = Astro.props;
 const t = useTranslations(lang);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const booksPath = getLocalizedPath(lang, lang === 'es' ? '/libros' : '/books');
+const playPaths: Record<string, string> = {
+  'mission-1': '/juega/linterna/',
+  'mission-2': '/juega/castillo/',
+  'mission-3': '/juega/faro/',
+};
+const playPath = playPaths[book.id];
 ---
 
 <div class="max-w-4xl mx-auto px-4 py-8 md:py-16">
@@ -47,6 +53,21 @@ const booksPath = getLocalizedPath(lang, lang === 'es' ? '/libros' : '/books');
       <div class="mt-6">
         <AmazonButton isbn={book.isbn} amazonUrl={book.amazonUrl} lang={lang} />
       </div>
+
+      {lang === 'es' && playPath && (
+        <a
+          href={`${base}${playPath}`}
+          class="mt-4 flex items-center gap-4 p-4 rounded-xl bg-night-800/40 border border-gold-500/30 hover:border-gold-400 transition-colors group"
+        >
+          <span class="flex-shrink-0 w-12 h-12 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z" /></svg>
+          </span>
+          <span>
+            <span class="block font-bold text-white group-hover:text-gold-300 transition-colors">Juega la misión</span>
+            <span class="block text-sm text-night-300">Minijuego gratuito para jugar juntos antes de dormir</span>
+          </span>
+        </a>
+      )}
 
       <div class="mt-8">
         <h2 class="font-title text-xl font-bold text-gold-400 mb-3">

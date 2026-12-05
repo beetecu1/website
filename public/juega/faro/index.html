@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Faro de los Sueños Perdidos · Misión 3 · beetecu</title>
+<meta name="description" content="Minijuego gratuito de «La oscuridad ya no da miedo»: respira, sube al faro y dibuja con el lápiz el final de cada pesadilla.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: suave, de madrugada; frases del libro para decir en voz baja.
+   IDEA: la Misión 3 por dentro: respirar, subir al faro y ponerle final a cada sueño con el lápiz.
+   PICTURE: las ilustraciones del libro, y encima un lienzo donde el niño dibuja el final de verdad.
+   COLOUR and TYPE: noche #040714 y #0d1538, oro del faro #facc15, verde cocuyo #a3e635; Baloo 2 + Nunito.
+   LAYOUT: tres botellas como progreso arriba; cada paso es una escena imagen + texto, apilada en móvil. */
+:root{color-scheme:dark;--night:#040714;--navy:#0d1538;--navy2:#141f50;--gold:#facc15;--gold2:#fde047;--star:#fffbe6;--mist:#b3c1f9;--glow:#a3e635}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--night)}
+body{margin:0;min-height:100dvh;color:var(--star);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(1px 1px at 14% 20%,#fffbe6aa 50%,transparent 51%),radial-gradient(1.5px 1.5px at 82% 14%,#fffbe6cc 50%,transparent 51%),radial-gradient(1px 1px at 60% 74%,#fffbe699 50%,transparent 51%),radial-gradient(1px 1px at 26% 88%,#fffbe688 50%,transparent 51%),radial-gradient(ellipse at 50% -10%,#141f50 0%,#040714 60%) fixed}
+h1,h2{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:800 17px/1 Nunito,system-ui,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;color:inherit}
+.btn{background:var(--gold);color:var(--night);box-shadow:0 8px 28px rgba(250,204,21,.22)}
+.btn:hover{background:var(--gold2)}.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.ghost{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,251,230,.3)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px max(16px,4vw);background:rgba(4,7,20,.82);backdrop-filter:blur(8px);border-bottom:1px solid rgba(179,193,249,.12)}
+.brand{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:18px;color:var(--gold);white-space:nowrap;margin-right:auto}
+#prog{display:flex;gap:10px;list-style:none;margin:0;padding:0}
+#prog li{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mist);gap:2px}
+#prog svg{width:24px;height:34px}
+@media (max-width:560px){.brand{display:none}#prog{margin:0 auto}}
+</style>
+<header class="top">
+  <a class="brand" href="/juega/" style="text-decoration:none">Misión 3 · El Faro de los Sueños Perdidos</a>
+  <ol id="prog" aria-label="Sueños con final"></ol>
+</header>
+
+<style>
+#app{width:min(100%,1080px);margin:0 auto;padding:clamp(18px,4vw,48px) max(16px,4vw) 64px}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,52px);align-items:center;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pic{position:relative;display:grid;place-items:center}
+.pic img.main{width:100%;max-height:72dvh;object-fit:contain;border-radius:22px}
+.pic img.cover{object-fit:cover;aspect-ratio:1;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.kicker{color:var(--mist);font-weight:800;font-size:15px;margin:0 0 6px}
+.txt h1{font-size:clamp(34px,5vw,48px);color:var(--gold);margin-bottom:14px}
+.txt p{margin:0 0 14px}
+.say{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:clamp(22px,3vw,27px);line-height:1.25;background:rgba(20,31,80,.7);border-left:4px solid var(--gold);padding:12px 18px;border-radius:0 16px 16px 0;margin:4px 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
+.note{font-size:14px;color:var(--mist)}
+.more{animation:in .5s ease}
+@media (max-width:760px){.scene{grid-template-columns:minmax(0,1fr);gap:16px}.pic img.main{max-height:34dvh}}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.words{display:flex;flex-wrap:wrap;gap:6px 12px;font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:clamp(26px,4vw,34px);line-height:1.2;margin:6px 0 10px;transition:font-size .8s,opacity .8s}
+.words span{opacity:.28;transition:opacity .6s,color .6s}
+.words span.lit{opacity:1;color:var(--gold)}
+.words.whisper{font-size:clamp(20px,3vw,24px);opacity:.75}
+.round{font-weight:800;color:var(--mist);min-height:26px;margin-bottom:14px}
+.bottles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+.bottle{flex-direction:column;min-height:170px;border-radius:20px;background:rgba(20,31,80,.55);box-shadow:inset 0 0 0 2px rgba(179,193,249,.16);padding:12px 6px;gap:8px;font-size:15px;line-height:1.15}
+.bottle svg{width:62px;height:94px}
+.bottle.ok{box-shadow:inset 0 0 0 2px rgba(250,204,21,.6)}
+.bottle small{font-weight:700;color:var(--mist);font-size:13px}
+.fog{filter:grayscale(.75) brightness(.62) contrast(.9)}
+.pad{position:relative;width:100%;aspect-ratio:1;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 2px rgba(250,204,21,.35)}
+.pad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pad img.contain{object-fit:contain;background:radial-gradient(circle,#141f50,#040714 75%)}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.tools button{min-height:44px;padding:0 18px;background:rgba(20,31,80,.65);box-shadow:inset 0 0 0 2px rgba(179,193,249,.2);font-size:15px}
+.tools button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold);background:rgba(250,204,21,.12)}
+.name{font:700 17px Nunito,sans-serif;min-height:48px;width:min(100%,320px);border-radius:14px;border:2px solid rgba(179,193,249,.3);background:rgba(20,31,80,.6);color:var(--star);padding:0 14px;margin:0 0 14px}
+.fly{position:absolute;left:44%;bottom:8%;width:22%;filter:drop-shadow(0 0 14px var(--glow)) drop-shadow(0 0 30px rgba(163,230,53,.6));animation:fly 3.2s ease-in forwards;pointer-events:none;z-index:3}
+@keyframes fly{0%{transform:translate(0,0) scale(.5) rotate(-10deg);opacity:0}12%{opacity:1}40%{transform:translate(-40px,-38vh) scale(.8) rotate(8deg)}70%{transform:translate(40px,-60vh) scale(.7) rotate(-6deg);opacity:1}100%{transform:translate(0,-90vh) scale(.4);opacity:0}}
+.glowdoor{filter:drop-shadow(0 0 40px rgba(250,204,21,.35))}
+.medal{position:absolute;right:-6px;bottom:-14px;width:38%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5));animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.tools3{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;background:rgba(20,31,80,.6);border-radius:18px;padding:10px;margin:0 0 16px}
+.tools3 img{width:96px;border-radius:12px}
+.tools3 p{margin:0}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 18px}
+.book{display:flex;flex-direction:column;gap:6px;text-align:center;font-size:13px;color:var(--mist)}
+.book img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.book b{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:15px;line-height:1.15;color:var(--star)}
+.book a{color:var(--night);background:var(--gold);border-radius:999px;font-weight:800;text-decoration:none;min-height:40px;display:grid;place-items:center;margin-top:auto}
+.book em{font-style:normal;min-height:40px;display:grid;place-items:center;border-radius:999px;background:rgba(179,193,249,.12);margin-top:auto}
+.credit{font-size:13px;color:rgba(179,193,249,.6);margin-top:18px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const BOOKS=[
+  {img:'img/mision-1.webp',n:'Misión 1',t:'La Linterna y el Reino de la Noche',url:'https://www.amazon.es/dp/B0GV2D8BJB'},
+  {img:'img/mision-2.webp',n:'Misión 2',t:'La Llave del Castillo',url:'https://www.amazon.es/dp/B0HPW5QCZP'},
+  {img:'img/mision-3.webp',n:'Misión 3',t:'El Faro de los Sueños Perdidos',url:null}];
+const B=[{k:'daniel',n:'DANIEL'},{k:'gabriel',n:'GABRIEL'},{k:'tu',n:'TU BOTELLA'}];
+const done={}; let timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+function bottleSVG(ok){
+  return `<svg viewBox="0 0 80 120" aria-hidden="true"><rect x="31" y="3" width="18" height="14" rx="3" fill="#a16207"/>
+  <path d="M30 17h20v14c12 6 20 16 20 30v41a14 14 0 0 1-14 14H24a14 14 0 0 1-14-14V61c0-14 8-24 20-30z" fill="${ok?'rgba(250,204,21,.28)':'rgba(179,193,249,.12)'}" stroke="rgba(255,251,230,.6)" stroke-width="2.5"/>
+  ${ok?'<circle cx="40" cy="80" r="16" fill="#fde047" opacity=".35"/><circle cx="40" cy="80" r="5" fill="#a3e635"/><circle cx="30" cy="68" r="2" fill="#fffbe6"/><circle cx="52" cy="92" r="2" fill="#fffbe6"/>'
+      :'<ellipse cx="34" cy="82" rx="14" ry="9" fill="#8b93ad"/><ellipse cx="48" cy="78" rx="13" ry="10" fill="#9aa2bb"/><ellipse cx="41" cy="90" rx="17" ry="8" fill="#7d859f"/>'}</svg>`;
+}
+function prog(){ $('#prog').innerHTML=B.map(b=>`<li>${bottleSVG(done[b.k])}<span>${b.k==='tu'?'Tú':b.n[0]+b.n.slice(1).toLowerCase()}</span></li>`).join(''); }
+prog();
+
+function show(pic,html,mount){
+  timers.forEach(clearTimeout); timers=[];
+  app.innerHTML=`<section class="scene"><div class="pic">${pic}</div><div class="txt">${html}</div></section>`;
+  scrollTo(0,0); if(mount) mount(); const b=app.querySelector('.txt button:not(:disabled)'); if(b) b.focus({preventScroll:true});
+}
+const img=(src,alt,cls='cover')=>`<img class="main ${cls}" src="img/${src}" alt="${alt}">`;
+
+// ===== 1. Daniel se despierta =====
+function intro(){
+  show(img('despierta.webp','Daniel y Gabriel se despiertan de noche'),
+  `<p class="kicker">Misión 3 · Pesadillas</p><h1>Daniel se despierta</h1>
+   <p>Daniel se despertó de golpe. El corazón le latía muy rápido. Las pesadillas hacen eso: dejan el susto pegado aunque el sueño ya no esté.</p>
+   <p>Gabriel no dijo «no pasa nada». Tampoco dijo «duérmete ya». Hizo lo que hacía mamá: se sentó, puso una mano en su pecho y habló despacio.</p>
+   <div class="row"><button class="btn" id="go">Respirar con Gabriel</button></div>`,()=>$('#go').onclick=respira);
+}
+
+// ===== 2. Fue un sueño feo. Respiro. Ya pasó. =====
+function respira(){
+  show(img('respira.webp','Daniel y Gabriel con una mano en el pecho'),
+  `<p class="kicker">Antes de nada</p><h1>Una mano en el pecho</h1>
+   <p>Pon una mano en el pecho. Decidlo juntos, siguiendo las palabras que se encienden:</p>
+   <div class="words" id="w"><span>Fue un sueño feo.</span><span>Respiro.</span><span>Ya pasó.</span></div>
+   <div class="round" id="r">La primera vez, lento. La segunda, más lento todavía. La tercera, casi en susurro.</div>
+   <div class="row"><button class="btn" id="st">Empezar</button></div>`,
+  ()=>$('#st').onclick=e=>{ e.currentTarget.disabled=true;
+    const w=$('#w'),sp=[...w.children],r=$('#r'),rounds=[[1500,'Primera vez: lento'],[2100,'Segunda vez: más lento todavía'],[2800,'Tercera vez: casi en susurro']];
+    let t=0;
+    rounds.forEach(([d,lab],i)=>{ later(()=>{r.textContent=lab; sp.forEach(s=>s.classList.remove('lit')); w.classList.toggle('whisper',i===2);},t);
+      sp.forEach((s,j)=>later(()=>s.classList.add('lit'),t+300+j*d)); t+=300+sp.length*d+900; });
+    later(()=>{ r.textContent=''; app.querySelector('.txt').insertAdjacentHTML('beforeend',
+      `<div class="more"><p>El susto no desapareció de golpe, pero dejó de empujar tan fuerte. Entonces la escama de Flarina brilló, y apareció Umbrak: «Esta noche no vamos a pelear con el miedo. Vamos a ayudar a esos sueños a encontrar un final».</p>
+       <div class="row"><button class="btn" id="n">Vamos juntos al faro</button></div></div>`); $('#n').onclick=faro; $('#n').focus({preventScroll:true}); }, t);
+  });
+}
+
+// ===== 3. El faro =====
+function faro(){
+  show(img('faro.webp','Daniel y Gabriel miran el faro, de noche'),
+  `<p class="kicker">¡FLASH!</p><h1>El Faro de los Sueños Perdidos</h1>
+   <p>Aparecieron en un acantilado muy alto, delante de una torre blanca con una luz dorada en lo más alto.</p>
+   <p class="say">«Un faro es para no perderse. Para enseñar el camino de vuelta».</p>
+   <p>Flarina lo explica: cuando un niño tiene un sueño feo y se despierta antes de que termine bien, la luz del faro tiembla.</p>
+   <div class="row"><button class="btn" id="n">Subir a la sala de las botellas</button></div>`,()=>$('#n').onclick=sala);
+}
+
+// ===== 4. La sala de las botellas =====
+function sala(){
+  const both=done.daniel&&done.gabriel;
+  show(img('sala.webp','Lucina escribe entre estanterías llenas de botellas de sueños'),
+  `<p class="kicker">En lo alto del faro</p><h1>La sala de las botellas</h1>
+   <p>Es una sala redonda, llena de botellas. Dentro de cada una se mueve un sueño. Lucina, un cocuyo muy ocupado, apunta los que encuentran su final: «Para que no se olvide. Y para que no vuelva a asustar».</p>
+   <div class="bottles">${B.map(b=>`<button class="bottle ${done[b.k]?'ok':''}" data-k="${b.k}">${bottleSVG(done[b.k])}${b.n}<small>${done[b.k]?'Con final':'Sin terminar'}</small></button>`).join('')}</div>
+   ${both?'<div class="row"><button class="btn" id="fin">Ver cómo brilla el faro</button></div>':'<p class="note">Empieza por la botella de Daniel. La tuya es opcional.</p>'}`,
+  ()=>{ app.querySelectorAll('.bottle').forEach(b=>b.onclick=()=>({daniel,gabriel,tu})[b.dataset.k]()); if(both) $('#fin').onclick=final; });
+}
+
+// ===== lienzo para dibujar el final =====
+function pad(box,onLen){
+  const c=box.querySelector('canvas'),x=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);
+  const r=box.getBoundingClientRect(); c.width=r.width*dpr; c.height=r.height*dpr; x.setTransform(dpr,0,0,dpr,0,0);
+  let mode='pen',last=null,len=0;
+  const pt=e=>{const b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*r.width/b.width,y:(e.clientY-b.top)*r.height/b.height};};
+  const seg=(a,b)=>{const pen=mode==='pen';x.globalCompositeOperation=pen?'source-over':'destination-out';x.lineCap=x.lineJoin='round';x.lineWidth=pen?7:30;
+    x.strokeStyle='#fde047';x.shadowColor=pen?'rgba(253,224,71,.9)':'transparent';x.shadowBlur=pen?12:0;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();};
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);last=pt(e);seg(last,{x:last.x+.1,y:last.y+.1});});
+  c.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);seg(last,p);if(mode==='pen'){len+=Math.hypot(p.x-last.x,p.y-last.y);onLen(len);}last=p;});
+  const up=()=>last=null; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+  return {mode:m=>mode=m, clear:()=>{x.clearRect(0,0,r.width,r.height);len=0;onLen(0);}};
+}
+function drawStep({bg,bgCls='fog',alt,kicker,title,html,cta,onEnd}){
+  show(`<div class="pad" id="pad"><img class="${bgCls}" src="img/${bg}" alt="${alt}"><canvas aria-label="Lienzo para dibujar el final"></canvas></div>`,
+  `<p class="kicker">${kicker}</p><h1>${title}</h1>${html}
+   <div class="tools"><button aria-pressed="true" data-m="pen">Lápiz</button><button aria-pressed="false" data-m="goma">Goma</button><button data-m="clear">Borrar todo</button></div>
+   <div class="row"><button class="btn" id="end" disabled>${cta}</button></div>
+   <p class="note" id="hint">Dibuja con el dedo o el ratón encima de la imagen.</p>`,
+  ()=>{ const p=pad($('#pad'),len=>{$('#end').disabled=len<120; if(len>=120) $('#hint').textContent='¡Muy bien! Cuando esté listo, dilo en voz alta: «Ahora le pongo un final».';});
+    app.querySelectorAll('.tools button').forEach(b=>b.onclick=()=>{ if(b.dataset.m==='clear') return p.clear();
+      p.mode(b.dataset.m); app.querySelectorAll('.tools [data-m=pen],.tools [data-m=goma]').forEach(t=>t.setAttribute('aria-pressed',t===b)); });
+    $('#end').onclick=()=>{ let d=''; try{ d=app.querySelector('#pad canvas').toDataURL(); }catch(e){} onEnd(d); }; });
+}
+function ending(k,pic,kicker,title,html){
+  done[k]=true; prog();
+  show(`${pic}<img class="fly" src="img/cocuyo.webp" alt="">`,
+  `<p class="kicker">${kicker}</p><h1>${title}</h1>${html}
+   <p class="say">«Anotado», dijo Lucina. «Un sueño con final duerme tranquilo».</p>
+   <div class="row"><button class="btn" id="n">Volver a las botellas</button></div>`,()=>$('#n').onclick=sala);
+}
+
+// ===== 5. La botella de Daniel =====
+function daniel(){
+  show(img('laberinto.webp','Daniel corre por un laberinto oscuro; detrás, un osito con capa','cover fog'),
+  `<p class="kicker">La botella de Daniel</p><h1>El laberinto</h1>
+   <p>Dentro de la botella hay un laberinto. Daniel corre buscando la salida, sin encontrarla. Y hay algo más: un osito con una capa roja, también corriendo.</p>
+   <div class="row"><button class="btn" id="m">Mirar mejor</button></div>`,
+  ()=>$('#m').onclick=e=>{ e.currentTarget.remove(); app.querySelector('.txt').insertAdjacentHTML('beforeend',
+    `<div class="more"><p>Gabriel miró: «No te persigue. Está perdido». Era verdad. Don Sombretín no corría hacia Daniel. Corría igual que él.</p>
+     <p class="say">Fue un sueño feo. Respiro. Ya pasó.</p><p>Flarina abrió la garra. Dentro estaba el lápiz.</p>
+     <div class="row"><button class="btn" id="l">Coger el lápiz</button></div></div>`); $('#l').onclick=()=>drawStep({
+      bg:'laberinto.webp',alt:'El laberinto del sueño de Daniel',kicker:'El lápiz',title:'Dibuja una puerta',
+      html:'<p>Daniel miró el laberinto… y dibujó una puerta. Dibuja tú la salida, donde quieras.</p>',cta:'Ahora le pongo un final',
+      onEnd:()=>ending('daniel',img('puerta.webp','Daniel y Don Sombretín salen juntos por una puerta de luz','glowdoor'),'¡Un final!','Los dos salieron',
+        '<p>Dentro de la botella, el Daniel del sueño vio la puerta. Y Don Sombretín también. Los dos corrieron hacia ella. Los dos salieron.</p><p>La nube gris se hizo pequeña y se convirtió en un cocuyo, que subió alegremente hasta la lámpara del faro.</p>')}); $('#l').focus({preventScroll:true}); });
+}
+
+// ===== 6. La botella de Gabriel =====
+function gabriel(){
+  show(img('botella-gabriel.webp','Gabriel mira su botella: dentro, él mismo llama a su hermano','glowdoor'),
+  `<p class="kicker">La botella de Gabriel</p><h1>La plaza grande</h1>
+   <p>El Gabriel del sueño está en una plaza grande. Llama a su hermano. Pero nadie responde.</p>
+   <p class="say">«En mi sueño no pasa nada malo. Solo que estoy solo. Y nadie contesta».</p>
+   <p>Umbrak se agachó para quedar a su altura: «No necesitas pelear. Necesitas una respuesta».</p>
+   <div class="row"><button class="btn" id="l">Coger el lápiz</button></div>`,
+  ()=>$('#l').onclick=()=>drawStep({bg:'botella-gabriel.webp',bgCls:'contain fog',alt:'La botella del sueño de Gabriel',kicker:'El lápiz',title:'Dibuja una respuesta',
+      html:'<p>¿Dónde estaba Daniel? Dibuja la respuesta que tranquiliza a Gabriel. (En el libro, Gabriel dibujó una pelota de fútbol).</p>',cta:'Ahora le pongo un final',
+      onEnd:()=>ending('gabriel',img('pelota.webp','Gabriel en la plaza, junto a una pelota de fútbol dibujada con lápiz'),'¡Una respuesta!','Estaba jugando al fútbol',
+        '<p>Daniel no había desaparecido. Estaba jugando al fútbol, y volvería al acabar el entrenamiento, como siempre. La plaza seguía igual de grande, pero ya no daba miedo, porque tenía una explicación.</p><p>Gabriel soltó todo el aire: «Buf».</p>')}));
+}
+
+// ===== 7. Tu botella =====
+function tu(){
+  show(`<div class="pad"><img class="contain" src="img/sala.webp" alt="" style="opacity:.35"></div>`,
+  `<p class="kicker">Opcional</p><h1>Tu botella</h1>
+   <p>Esta botella todavía no tiene nombre. Es para los sueños feos que tengas alguna vez. Si el sueño es tuyo, el final también es tuyo.</p>
+   <label class="note" for="nm">Escribe tu nombre en la botella</label><br><input class="name" id="nm" maxlength="20" autocomplete="off" placeholder="Tu nombre">
+   <p class="note">Lo que escribas o dibujes se queda en esta pantalla: no se guarda ni se envía a nadie.</p>
+   <div class="row"><button class="btn" id="d">Dibujar mi final</button><button class="ghost" id="no">Ahora no</button></div>`,
+  ()=>{ $('#no').onclick=sala; $('#d').onclick=()=>{ const nm=$('#nm').value.trim().toUpperCase();
+    drawStep({bg:'sala.webp',bgCls:'contain fog',alt:'',kicker:nm?`La botella de ${esc(nm)}`:'Tu botella',title:'Dibuja cómo termina bien',
+      html:'<p>Una puerta, una linterna, alguien que llega, un dragón amigo… Lo que tú quieras. No hace falta que sea bonito.</p>',cta:'Ahora le pongo un final',
+      onEnd:d=>ending('tu',`<div class="pad"><img class="contain fog" src="img/sala.webp" alt="">${d?`<img src="${d}" alt="Tu dibujo del final">`:''}</div>`,'¡Tu final!',nm?`La botella de ${esc(nm)} brilla`:'Tu botella brilla',
+        '<p>La nube gris se hizo pequeña y se convirtió en un cocuyo. Si alguna noche vuelve un sueño feo, ya sabes qué hacer: miras, respiras… y le pones un final.</p>')}); }; });
+}
+
+// ===== 8. Final =====
+function final(){
+  show(`${img('faro-final.webp','El faro brilla lleno de cocuyos')}<img class="medal" src="img/medalla.webp" alt="Medalla: Misión 3 cumplida">`,
+  `<p class="kicker">Muy lejos, en la noche, el faro siguió encendido</p><h1>¡Misión 3 cumplida!</h1>
+   <p class="say">«Si algo me asusta… miro, respiro y vuelvo. Y si todavía lo necesito, le pongo un final».</p>
+   <div class="tools3"><img src="img/herramientas.webp" alt="La linterna, la llave y el lápiz en la mesita"><p>La linterna. La llave. El lápiz. Tres herramientas, tres misiones. Las herramientas no se acaban: se quedan dentro.</p></div>
+   <div class="shelf">${BOOKS.map(b=>`<div class="book"><img src="${b.img}" alt="Portada de ${b.n}"><span>${b.n}</span><b>${b.t}</b>${b.url?`<a href="${b.url}">Ver en Amazon</a>`:'<em>Muy pronto</em>'}</div>`).join('')}</div>
+   <div class="row"><button class="btn" id="again">Volver a empezar</button><a class="ghost" href="/juega/" style="min-height:48px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;color:var(--star);text-decoration:none;font-weight:800">Todas las misiones</a></div>
+   <p class="credit"><a href="/juega/" style="color:inherit">Todas las misiones</a> · <a href="/" style="color:inherit">beetecu.com</a> · Ilustraciones de la colección, creadas con ayuda de inteligencia artificial</p>`,
+  ()=>$('#again').onclick=()=>{B.forEach(b=>delete done[b.k]);prog();intro();});
+}
+intro();
+}
+</script>
+</body>
+</html>

@@ -62,6 +62,7 @@ export function getAlternateLanguagePath(currentLang: Lang, currentPath: string)
     '/libros/mision-3': '/books/mission-3',
     '/books/mission-3': '/libros/mision-3',
     '/847': '/847',
+    '/juega': '/',
   };
 
   // Normalize route
@@ -81,6 +82,7 @@ export function getNavItems(lang: Lang) {
     { label: t('nav.home'), href: getLocalizedPath(lang, '/') },
     { label: t('nav.847'), href: getLocalizedPath(lang, '/847') },
     { label: t('nav.books'), href: getLocalizedPath(lang, lang === 'es' ? '/libros' : '/books') },
+    ...(lang === 'es' ? [{ label: t('nav.play'), href: getLocalizedPath(lang, '/juega') }] : []),
     { label: t('nav.about'), href: getLocalizedPath(lang, lang === 'es' ? '/sobre-la-autora' : '/about-the-author') },
     { label: t('nav.resources'), href: getLocalizedPath(lang, lang === 'es' ? '/recursos' : '/resources') },
     { label: t('nav.community'), href: getLocalizedPath(lang, lang === 'es' ? '/comunidad' : '/community') },

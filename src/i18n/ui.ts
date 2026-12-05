@@ -12,6 +12,7 @@ export const ui = {
     // Navigation
     'nav.home': 'Inicio',
     'nav.books': 'Trilogía infantil',
+    'nav.play': 'Juega',
     'nav.847': '847',
     'nav.about': 'Sobre la autora',
     'nav.resources': 'Recursos',
