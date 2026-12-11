@@ -25,8 +25,8 @@ export const ui = {
 
     // Home - Series Intro
     'series.label': 'La trilogía infantil',
-    'series.title': 'Tres misiones, tres miedos superados',
-    'series.description': 'Cada libro es una misión que guía a los niños de 3 a 7 años a enfrentar un miedo nocturno diferente. Con historias mágicas y herramientas prácticas, los pequeños descubren que la noche puede ser un lugar de aventuras.',
+    'series.title': 'La oscuridad ya no da miedo',
+    'series.description': 'Tres misiones, tres miedos superados. Cada libro es una misión que guía a los niños de 3 a 7 años a enfrentar un miedo nocturno diferente. Con historias mágicas y herramientas prácticas, los pequeños descubren que la noche puede ser un lugar de aventuras.',
     'series.mission': 'Misión',
 
     // Book 847
@@ -57,7 +57,7 @@ export const ui = {
     // About
     'about.title': 'Sobre la autora',
     'about.subtitle': 'beetecu',
-    'about.bio': 'Soy Elizabeth, mamá trabajadora de mellizos, y si hay algo que aprendí desde el primer día es que cada niño es un mundo completamente distinto. Lo que funciona con uno no siempre funciona con el otro, y eso me llevó a sumergirme en la psicología infantil para entender cómo acompañar a cada uno desde su propia forma de sentir.\n\nLas noches en mi casa fueron durante mucho tiempo un verdadero campo de batalla: llantos, miedos, «mamá no apagues la luz», carreras al cuarto a las tres de la mañana... Si estás leyendo esto, probablemente sabes exactamente de qué hablo.\n\nEstos libros nacieron de esas noches difíciles. No los escribió una experta desde un escritorio, sino una mamá desde la trinchera, buscando formas de que mis hijos entendieran qué es el miedo a la oscuridad y, sobre todo, que descubrieran que pueden superarlo. Porque cuando un niño entiende lo que siente, deja de ser tan aterrador.\n\nAquí comparto lo que a nosotros nos funcionó, con la esperanza de que a tu familia también le sirva. Porque ninguna madre debería sentirse sola a las tres de la mañana.',
+    'about.bio': 'Soy Elizabeth, mamá trabajadora de mellizos, y si hay algo que aprendí desde el primer día es que cada niño es un mundo completamente distinto. Lo que funciona con uno no siempre funciona con el otro, y eso me llevó a sumergirme en la psicología infantil para entender cómo acompañar a cada uno desde su propia forma de sentir.\n\nLas noches en mi casa fueron durante mucho tiempo un verdadero campo de batalla: llantos, miedos, «mamá no apagues la luz», carreras al cuarto a las tres de la mañana... Si estás leyendo esto, probablemente sabes exactamente de qué hablo.\n\nEstos libros nacieron de esas noches difíciles. No los escribió una experta desde un escritorio, sino una mamá desde la trinchera, buscando formas de que mis hijos entendieran qué es el miedo a la oscuridad y, sobre todo, que descubrieran que pueden superarlo. Porque cuando un niño entiende lo que siente, deja de ser tan aterrador.\n\nHay algo que prefiero contar yo. Las historias, los personajes y las misiones son míos, pero no sé dibujar, y un cuento infantil sin dibujos no es un cuento. Las ilustraciones las he hecho con ayuda de una herramienta de inteligencia artificial, Sora. Sé que a algunas personas eso les echa para atrás, y lo entiendo. Para mí fue la diferencia entre guardarme los cuentos y poder compartirlos con otras familias.\n\nAquí comparto lo que a nosotros nos funcionó, con la esperanza de que a tu familia también le sirva. Porque ninguna madre debería sentirse sola a las tres de la mañana.',
 
     // Resources
     'resources.title': 'Recursos',
@@ -96,8 +96,8 @@ export const ui = {
 
     // Home - Series Intro
     'series.label': "Children's trilogy",
-    'series.title': 'Three missions, three fears conquered',
-    'series.description': 'Each book is a mission that guides children ages 3-7 to face a different nighttime fear. With magical stories and practical tools, little ones discover that the night can be a place of adventure.',
+    'series.title': 'Darkness is no longer scary',
+    'series.description': 'Three missions, three fears conquered. Each book is a mission that guides children ages 3-7 to face a different nighttime fear. With magical stories and practical tools, little ones discover that the night can be a place of adventure.',
     'series.mission': 'Mission',
 
     // Book 847
@@ -128,7 +128,7 @@ export const ui = {
     // About
     'about.title': 'About the author',
     'about.subtitle': 'beetecu',
-    'about.bio': "I'm Elizabeth, a working mom of twins, and if there's one thing I learned from day one, it's that every child is a completely different world. What works with one doesn't always work with the other, and that led me to dive deep into child psychology to understand how to support each one in their own way of feeling.\n\nNights at our house were a real battlefield for a long time: crying, fears, \"Mom, don't turn off the light,\" running to their room at three in the morning... If you're reading this, you probably know exactly what I'm talking about.\n\nThese books were born from those tough nights. They weren't written by an expert at a desk, but by a mom in the trenches, looking for ways to help my kids understand what the fear of the dark really is and, most importantly, to discover that they can overcome it. Because when a child understands what they feel, it stops being so scary.\n\nHere I share what worked for us, hoping it helps your family too. Because no mother should feel alone at three in the morning.",
+    'about.bio': "I'm Elizabeth, a working mom of twins, and if there's one thing I learned from day one, it's that every child is a completely different world. What works with one doesn't always work with the other, and that led me to dive deep into child psychology to understand how to support each one in their own way of feeling.\n\nNights at our house were a real battlefield for a long time: crying, fears, \"Mom, don't turn off the light,\" running to their room at three in the morning... If you're reading this, you probably know exactly what I'm talking about.\n\nThese books were born from those tough nights. They weren't written by an expert at a desk, but by a mom in the trenches, looking for ways to help my kids understand what the fear of the dark really is and, most importantly, to discover that they can overcome it. Because when a child understands what they feel, it stops being so scary.\n\nThere is something I'd rather tell you myself. The stories, the characters and the missions are mine, but I can't draw, and a children's story without pictures isn't a children's story. I made the illustrations with the help of an artificial intelligence tool, Sora. I know that puts some people off, and I understand. For me it was the difference between keeping the stories to myself and being able to share them with other families.\n\nHere I share what worked for us, hoping it helps your family too. Because no mother should feel alone at three in the morning.",
 
     // Resources
     'resources.title': 'Resources',

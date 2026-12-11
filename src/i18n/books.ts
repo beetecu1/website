@@ -53,7 +53,7 @@ export const books: Book[] = [
     },
     isbn: '9798249533397',
     amazonUrl: 'https://www.amazon.es/dp/B0HPW5QCZP',
-    coverPlaceholder: '/images/mision-2/cover.png',
+    coverPlaceholder: '/images/mision-2/cover-web.jpg',
     color: 'from-purple-600 to-indigo-900',
   },
   {
@@ -74,7 +74,7 @@ export const books: Book[] = [
     },
     isbn: '9798254404002',
     amazonUrl: 'https://www.amazon.es/dp/B0HTVQ86S7',
-    coverPlaceholder: '/images/mision-3/cover.png',
+    coverPlaceholder: '/images/mision-3/cover-web.jpg',
     color: 'from-violet-600 to-purple-900',
   },
 ];

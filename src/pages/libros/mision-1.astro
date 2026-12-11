@@ -7,6 +7,9 @@ import { getBookBySlug } from '../../i18n/books';
 const lang = 'es' as const;
 const book = getBookBySlug('mision-1', lang)!;
 
+const synopsis = book.synopsis[lang];
+const description = synopsis.length > 158 ? synopsis.slice(0, synopsis.lastIndexOf(' ', 155)) + '…' : synopsis;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Book',
@@ -18,7 +21,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={book.title[lang]} lang={lang} canonicalPath="/libros/mision-1" jsonLd={jsonLd}>
+<BaseLayout title={book.title[lang]} lang={lang} description={description} ogImage="/images/og/mision-1.jpg" canonicalPath="/libros/mision-1" jsonLd={jsonLd}>
   <BookDetail book={book} lang={lang} hideMaterials={true} />
   <div class="max-w-4xl mx-auto px-4">
     <Mission1Content lang={lang} />

@@ -42,6 +42,7 @@ const defaultJsonLd = {
   inLanguage: lang === 'es' ? 'es-ES' : 'en-US',
 };
 const structuredData = jsonLd ?? defaultJsonLd;
+const ogImageUrl = new URL(`${base}${ogImage ?? '/images/og/trilogia.jpg'}`, Astro.site).href;
 ---
 
 <!doctype html>
@@ -64,10 +65,13 @@ const structuredData = jsonLd ?? defaultJsonLd;
     <meta property="og:url" content={currentUrl.href} />
     <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_ES'} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={metaDescription} />
 

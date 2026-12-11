@@ -63,6 +63,7 @@ export function getAlternateLanguagePath(currentLang: Lang, currentPath: string)
     '/books/mission-3': '/libros/mision-3',
     '/847': '/847',
     '/juega': '/',
+    '/prensa': '/',
   };
 
   // Normalize route

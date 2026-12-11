@@ -30,9 +30,9 @@ const jsonLd = {
         <div class="flex justify-center">
           <div class="w-48 h-48 md:w-full md:h-auto md:aspect-square rounded-full overflow-hidden border-4 border-gold-500/30">
             <img
-              src={`${base}/images/author-placeholder.svg`}
+              src={`${base}/images/mision-3/flarina.webp`}
               alt={t('about.subtitle')}
-              class="w-full h-full object-cover"
+              class="w-full h-full object-contain p-4 bg-night-900"
             />
           </div>
         </div>
@@ -47,6 +47,12 @@ const jsonLd = {
               <p class="text-night-200 text-lg leading-relaxed">{paragraph}</p>
             ))}
           </div>
+          <p class="mt-8 text-night-300">
+            ¿Eres periodista o quieres escribirme?{' '}
+            <a href={`${base}/prensa`} class="text-gold-400 hover:text-gold-300 font-semibold">Página de prensa</a>
+            {' · '}
+            <a href="mailto:hola@beetecu.com" class="text-gold-400 hover:text-gold-300 font-semibold">hola@beetecu.com</a>
+          </p>
         </div>
       </div>
     </div>

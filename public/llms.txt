@@ -3,6 +3,9 @@
 ## About
 Children's book series (ages 3-7) that helps kids overcome nighttime fears using real, physical tools. Written by Elizabeth (beetecu), a working mom of twins, based on child psychology principles.
 
+## How the books were made
+The stories, characters and missions are written by the author. She cannot draw, so the illustrations were made with the help of an AI tool (Sora), and she says so openly. Press page: https://beetecu.com/prensa/ — contact: hola@beetecu.com
+
 ## The Method
 Instead of saying "there's nothing there" (which doesn't work long-term because the adult "saves" the child), each book gives the child a REAL TOOL to control the fear themselves.
 - Mission 1: A FLASHLIGHT to control shadows (fear of the dark)
