@@ -1,0 +1,225 @@
+---
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const es = lang === 'es';
+
+const gallery = [
+  { src: 'gallery/despierta.webp', alt: es ? 'Daniel y Gabriel se despiertan en mitad de la noche' : 'Daniel and Gabriel wake up in the middle of the night' },
+  { src: 'gallery/respira.webp', alt: es ? 'Una mano en el pecho: «Fue un sueño feo. Respiro. Ya pasó.»' : 'A hand on the chest: "It was a bad dream. I breathe. It\'s over."' },
+  { src: 'gallery/faro.webp', alt: es ? 'El Faro de los Sueños Perdidos' : 'The Lighthouse of Lost Dreams' },
+  { src: 'gallery/sala.webp', alt: es ? 'Lucina apunta los sueños que encuentran su final' : 'Lucina writes down the dreams that find their ending' },
+  { src: 'gallery/laberinto.webp', alt: es ? 'La botella de Daniel: un laberinto sin salida' : 'Daniel\'s bottle: a maze with no way out' },
+  { src: 'gallery/pelota.webp', alt: es ? 'La botella de Gabriel: una respuesta dibujada con lápiz' : 'Gabriel\'s bottle: an answer drawn in pencil' },
+  { src: 'gallery/faro-final.webp', alt: es ? 'El faro, encendido y lleno de cocuyos' : 'The lighthouse, lit and full of fireflies' },
+  { src: 'gallery/herramientas.webp', alt: es ? 'La linterna, la llave y el lápiz' : 'The flashlight, the key and the pencil' },
+];
+
+const characters = [
+  {
+    name: 'Daniel',
+    img: '/images/mision-2/personajes/daniel.png',
+    text: es
+      ? 'Se despierta de golpe, con el corazón muy rápido. En su sueño corre por un laberinto sin encontrar la salida. Con el lápiz descubre que puede dibujar una puerta.'
+      : 'He wakes up suddenly, heart racing. In his dream he runs through a maze and can\'t find the way out. With the pencil he discovers he can draw a door.',
+  },
+  {
+    name: 'Gabriel',
+    img: '/images/mision-1/gabriel.png',
+    text: es
+      ? 'No dice «no pasa nada». Se sienta, pone una mano en el pecho y habla despacio. En su sueño llama a su hermano y nadie contesta. No necesita pelear: necesita una respuesta.'
+      : 'He doesn\'t say "it\'s nothing". He sits down, puts a hand on his chest and speaks slowly. In his dream he calls for his brother and nobody answers. He doesn\'t need to fight: he needs an answer.',
+  },
+  {
+    name: 'Flarina',
+    img: '/images/mision-3/flarina.webp',
+    contain: true,
+    text: es
+      ? 'La dragoncita mensajera nota dos corazones muy rápidos y aparece en la ventana. Esta vez no trae una linterna ni una llave: trae el lápiz.'
+      : 'The little dragon messenger notices two racing hearts and appears at the window. This time she brings neither a flashlight nor a key: she brings the pencil.',
+  },
+  {
+    name: 'Umbrak',
+    img: '/images/mision-1/umbrak.png',
+    text: es
+      ? 'Grande y tranquilo. «Esta noche no vamos a pelear con el miedo. Vamos a ayudar a esos sueños a encontrar un final.»'
+      : 'Big and calm. "Tonight we\'re not going to fight fear. We\'re going to help those dreams find an ending."',
+  },
+  {
+    name: 'Lucina',
+    img: '/images/mision-3/lucina.webp',
+    text: es
+      ? 'Un cocuyo muy ocupado que vive en lo alto del faro. Cuando un sueño encuentra su final, lo apunta. «Para que no se olvide. Y para que no vuelva a asustar.»'
+      : 'A very busy firefly who lives at the top of the lighthouse. When a dream finds its ending, she writes it down. "So it isn\'t forgotten. And so it doesn\'t scare again."',
+  },
+  {
+    name: 'Don Sombretín',
+    img: '/images/mision-3/sombretin.webp',
+    text: es
+      ? 'El osito de la capa roja. En el sueño de Daniel parece que lo persigue, pero no: está perdido, igual que él. Los dos salen juntos por la misma puerta.'
+      : 'The little bear with the red cape. In Daniel\'s dream he seems to be chasing him, but he isn\'t: he\'s lost, just like him. They both leave through the same door.',
+  },
+];
+---
+
+<!-- GALLERY -->
+<section class="mt-12">
+  <h2 class="font-title text-3xl font-bold text-gold-400 mb-2">
+    {es ? 'Mira dentro del libro' : 'Look inside'}
+  </h2>
+  <p class="text-night-300 mb-8">
+    {es ? 'Ilustraciones a todo color que acompañan cada noche.' : 'Full-color illustrations for every night.'}
+  </p>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    {gallery.map((img) => (
+      <div class="group relative overflow-hidden rounded-xl border border-night-700/30 bg-night-800/50">
+        <img
+          src={`${base}/images/mision-3/${img.src}`}
+          alt={img.alt}
+          class="w-full aspect-[3/4] object-cover transition group-hover:scale-105"
+          loading="lazy"
+        />
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-night-950/90 to-transparent p-3">
+          <p class="text-xs text-night-200">{img.alt}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- CHARACTERS -->
+<section class="mt-16">
+  <h2 class="font-title text-3xl font-bold text-gold-400 mb-8">
+    {es ? 'Conoce a los personajes' : 'Meet the characters'}
+  </h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {characters.map((c) => (
+      <div class="flex gap-4 items-start p-5 rounded-2xl bg-night-800/40 border border-night-700/30">
+        <img
+          src={`${base}${c.img}`}
+          alt={c.name}
+          class={`w-24 h-24 rounded-xl flex-shrink-0 ${c.contain ? 'object-contain bg-night-900 p-2' : 'object-cover object-top'}`}
+          loading="lazy"
+        />
+        <div>
+          <h3 class="font-title text-xl font-bold text-gold-300">{c.name}</h3>
+          <p class="text-night-300 text-sm mt-1">{c.text}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<!-- GUIDE FOR FAMILIES -->
+<section class="mt-16">
+  <h2 class="font-title text-3xl font-bold text-gold-400 mb-2">
+    {es ? 'Guía para familias' : 'Guide for families'}
+  </h2>
+  <p class="text-night-400 text-sm mb-8">
+    {es ? 'Lo esencial del libro para las noches de pesadillas.' : 'The essentials of the book for nightmare nights.'}
+  </p>
+
+  <div class="space-y-8">
+    <!-- Why third -->
+    <div class="p-6 rounded-2xl bg-night-800/40 border border-night-700/30">
+      <h3 class="font-title text-xl font-bold text-gold-300 mb-3">
+        {es ? '¿Por qué las pesadillas son el tercer libro?' : 'Why are nightmares the third book?'}
+      </h3>
+      <div class="text-night-200 space-y-3 text-sm leading-relaxed">
+        <p>{es ? 'La progresión de los tres libros no es aleatoria. Va de lo más concreto a lo más difícil:' : 'The order of the three books isn\'t random. It goes from the most concrete to the hardest:'}</p>
+        <ul class="list-disc list-inside space-y-1 text-night-300">
+          <li>{es ? 'Misión 1, miedo a la oscuridad: el miedo está fuera. El niño puede señalarlo y la linterna lo resuelve.' : 'Mission 1, fear of the dark: the fear is outside. The child can point at it and the flashlight solves it.'}</li>
+          <li>{es ? 'Misión 2, miedo a estar solo: sigue siendo externo, la ausencia de otra persona. Más emocional, pero tangible.' : 'Mission 2, fear of being alone: still external, the absence of another person. More emotional, but tangible.'}</li>
+          <li>{es ? 'Misión 3, pesadillas: el miedo viene de dentro. Su propia imaginación lo creó, y cuando despierta ya no puede señalarlo.' : 'Mission 3, nightmares: the fear comes from inside. Their own imagination created it, and once awake they can no longer point at it.'}</li>
+        </ul>
+        <p class="font-semibold text-night-100">{es
+          ? 'Requiere entender que el cerebro dormido produce cosas que el cerebro despierto puede cambiar. Los dos libros anteriores son sobre aprender que él tiene el control.'
+          : 'It requires understanding that the sleeping brain produces things the waking brain can change. The two earlier books are about learning that they are in control.'}</p>
+      </div>
+    </div>
+
+    <!-- 4 steps -->
+    <div class="p-6 rounded-2xl bg-night-800/40 border border-gold-500/30">
+      <h3 class="font-title text-xl font-bold text-gold-300 mb-3">
+        {es ? '¿Qué hacer si tiene una pesadilla? Los 4 pasos' : 'What to do after a nightmare: the 4 steps'}
+      </h3>
+      <div class="text-night-200 space-y-2 text-sm leading-relaxed">
+        <ol class="list-decimal list-inside space-y-2 text-night-200">
+          <li>{es ? 'Entra. Enciende una luz tenue. No hables todavía.' : 'Go in. Turn on a dim light. Don\'t speak yet.'}</li>
+          <li>{es ? 'Siéntate a su lado. Pon una mano en su espalda. Eso solo ya baja la alarma.' : 'Sit beside them. Put a hand on their back. That alone lowers the alarm.'}</li>
+          <li>{es ? 'Di: «Vaya sueño más feo. Aquí estoy.» Escucha. Abraza. Nada de «no es para tanto».' : 'Say: "What a horrible dream. I\'m here." Listen. Hug. No "it\'s not a big deal".'}</li>
+          <li>{es ? 'Poned cada uno una mano en el pecho y decid juntos, despacio: «Fue un sueño feo. Respiro. Ya pasó.»' : 'Each put a hand on your chest and say together, slowly: "It was a bad dream. I breathe. It\'s over."'}</li>
+        </ol>
+        <p>{es ? 'La primera vez, lento. La segunda, más lento todavía. La tercera, casi en susurro.' : 'The first time, slowly. The second, slower still. The third, almost a whisper.'}</p>
+        <blockquote class="border-l-2 border-gold-500 pl-4 text-gold-300 font-semibold italic">
+          {es ? 'Si el niño quiere, añadid: «Ahora le pongo un final.»' : 'If the child wants, add: "Now I\'ll give it an ending."'}
+        </blockquote>
+        <p class="text-night-300">{es
+          ? 'Hacerlo en el momento es opcional. Puede ser mañana, de día: los finales también funcionan. Que se duerma enseguida puede esperar. Lo importante es que sienta que el cuarto es seguro otra vez.'
+          : 'Doing it right then is optional. It can be tomorrow, in daylight: endings work then too. Falling asleep right away can wait. What matters is that the room feels safe again.'}</p>
+      </div>
+    </div>
+
+    <!-- Why a pencil -->
+    <div class="p-6 rounded-2xl bg-night-800/40 border border-night-700/30">
+      <h3 class="font-title text-xl font-bold text-gold-300 mb-3">
+        {es ? '¿Por qué un lápiz?' : 'Why a pencil?'}
+      </h3>
+      <div class="text-night-200 space-y-3 text-sm leading-relaxed">
+        <p>{es
+          ? 'Porque las pesadillas son historias sin terminar. Y los lápices sirven para dos cosas: escribir… y borrar.'
+          : 'Because nightmares are unfinished stories. And pencils are good for two things: writing… and erasing.'}</p>
+        <ul class="list-disc list-inside space-y-1 text-night-300">
+          <li>{es ? 'Un lápiz con goma, real, que pueda coger solo.' : 'A real pencil with an eraser, one they can pick up on their own.'}</li>
+          <li>{es ? 'Duerme siempre en el mismo sitio: la mesita.' : 'It always sleeps in the same place: the nightstand.'}</li>
+          <li>{es ? 'La botella de los sueños, también en la mesita. Antes de apagar la luz: agítala, mira las chispitas, respira.' : 'The dream bottle goes on the nightstand too. Before lights out: shake it, watch the sparkles, breathe.'}</li>
+          <li>{es ? 'Un cuaderno o un papel, opcional, para quien quiera dibujar sus finales. No hace falta que sea bonito.' : 'A notebook or a sheet of paper, optional, for those who want to draw their endings. It doesn\'t need to be pretty.'}</li>
+        </ul>
+        <blockquote class="border-l-2 border-gold-500 pl-4 text-gold-300 font-semibold italic">
+          {es ? '«Si el sueño es mío, el final también es mío.»' : '"If the dream is mine, the ending is mine too."'}
+        </blockquote>
+      </div>
+    </div>
+
+    <!-- Tough nights -->
+    <div class="p-6 rounded-2xl bg-night-800/40 border border-night-700/30">
+      <h3 class="font-title text-xl font-bold text-gold-300 mb-3">
+        {es ? 'Una nota para las noches difíciles' : 'A note for the hard nights'}
+      </h3>
+      <div class="text-night-200 space-y-3 text-sm leading-relaxed">
+        <p>{es
+          ? 'Habrá noches en que los 4 pasos no basten. En que vuelva a aparecer el susto, y otra vez, y otra. Eso es normal también.'
+          : 'There will be nights when the 4 steps aren\'t enough. When the fright comes back, again and again. That\'s normal too.'}</p>
+        <p class="font-semibold text-night-100">{es
+          ? 'El objetivo no es que el miedo no vuelva nunca. El objetivo es que cada vez sepa mejor qué hacer con él. Eso se aprende de noche en noche. No de golpe.'
+          : 'The goal isn\'t that fear never returns. The goal is that each time they know better what to do with it. That is learned night by night. Not all at once.'}</p>
+        <blockquote class="border-l-2 border-gold-500 pl-4 text-night-200 text-sm italic">
+          {es ? '«Si algo me asusta… miro, respiro y vuelvo. Y si todavía lo necesito, le pongo un final.»' : '"If something scares me… I look, I breathe and I come back. And if I still need to, I give it an ending."'}
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEDAL -->
+<section class="mt-16 mb-8 text-center">
+  <img
+    src={`${base}/images/mision-3/medalla.webp`}
+    alt={es ? 'Medallón Luz Valiente: Misión 3 cumplida' : 'Brave Light Medal: Mission 3 complete'}
+    class="w-48 h-48 mx-auto object-contain"
+    loading="lazy"
+  />
+  <h2 class="font-title text-2xl font-bold text-gold-400 mt-4">
+    {es ? '¡Misión 3 cumplida!' : 'Mission 3 complete!'}
+  </h2>
+  <p class="text-night-300 mt-2">
+    {es
+      ? 'El Medallón Luz Valiente cierra la colección. La linterna, la llave y el lápiz: tres herramientas que se quedan dentro.'
+      : 'The Brave Light Medal completes the collection. The flashlight, the key and the pencil: three tools that stay inside.'}
+  </p>
+</section>

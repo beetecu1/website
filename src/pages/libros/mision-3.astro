@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BookDetail from '../../components/books/BookDetail.astro';
+import Mission3Content from '../../components/books/Mission3Content.astro';
 import { getBookBySlug } from '../../i18n/books';
 
 const lang = 'es' as const;
@@ -19,4 +20,7 @@ const jsonLd = {
 
 <BaseLayout title={book.title[lang]} lang={lang} canonicalPath="/libros/mision-3" jsonLd={jsonLd}>
   <BookDetail book={book} lang={lang} />
+  <div class="max-w-4xl mx-auto px-4 pb-16">
+    <Mission3Content lang={lang} />
+  </div>
 </BaseLayout>
